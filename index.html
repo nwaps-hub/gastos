@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GastoScan">
-  <title>GastoScan v2.1 — Control de Gastos</title>
+  <title>GastoScan v2.2 — Control de Gastos</title>
 
-  <!-- Custom Emerald Receipt SVG Favicon & Apple Touch Icon -->
+  <!-- Inline SVG Emerald Receipt Favicon & Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 14h24a3 3 0 0 1 3 3v33l-5-3-5 3-5-3-5 3-5-3-5 3V17a3 3 0 0 1 3-3z' fill='%23ffffff'/%3E%3Crect x='24' y='22' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3Crect x='24' y='29' width='12' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='24' y='36' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 14h24a3 3 0 0 1 3 3v33l-5-3-5 3-5-3-5 3-5-3-5 3V17a3 3 0 0 1 3-3z' fill='%23ffffff'/%3E%3Crect x='24' y='22' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3Crect x='24' y='29' width='12' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='24' y='36' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3C/svg%3E">
 
@@ -59,7 +59,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop {
-      background-color: rgba(2, 6, 23, 0.68);
+      background-color: rgba(2, 6, 23, 0.72);
       backdrop-filter: blur(6px);
     }
     .swipe-row {
@@ -70,10 +70,10 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-200">
 
-  <!-- Slim Frosted-Glass Sticky Header -->
+  <!-- Slim Frosted-Glass Top Header -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 sm:px-5">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <!-- Brand + Version + Cloud Status -->
+      <!-- Brand + Version + Cloud Status + Device Badge -->
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-sm shadow-emerald-500/30 flex-shrink-0">
           <i class="fa-solid fa-receipt text-sm"></i>
@@ -81,7 +81,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm font-extrabold tracking-tight leading-none truncate">GastoScan</h1>
-            <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">v2.1</span>
+            <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">v2.2</span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <button type="button" onclick="openModal('cloudModal')" id="cloudStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
@@ -89,12 +89,15 @@
               <span id="cloudStatusText">Local</span>
             </button>
             <span class="text-slate-300 dark:text-slate-700 text-[10px]">•</span>
-            <span id="deviceDetectedLabel" class="text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[110px]">Dispositivo</span>
+            <button type="button" onclick="openModal('cloudModal')" id="deviceBadgeBtn" title="Verificar o fijar dispositivo" class="inline-flex items-center gap-1 text-[10px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 truncate max-w-[115px] transition">
+              <i id="deviceBadgeIcon" class="fa-solid fa-mobile-screen text-[9px]"></i>
+              <span id="deviceDetectedLabel" class="truncate">Dispositivo</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Quick User Dropdown + Utility Icons -->
+      <!-- User Dropdown + Utility Icons -->
       <div class="flex items-center gap-1.5 flex-shrink-0">
         <div class="relative">
           <select id="userSelector" onchange="changeActiveUser(this.value)" aria-label="Seleccionar usuario" class="text-xs font-bold pl-2.5 pr-6 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer">
@@ -125,7 +128,7 @@
 
   <main class="flex-1 max-w-3xl w-full mx-auto px-3 pt-3 pb-28 sm:px-5 space-y-3">
 
-    <!-- CRITICAL UX PRIORITY (v2.1): HERO ACTION BAR IMMEDIATELY AT TOP -->
+    <!-- IMMEDIATE PRIMARY ACTION BAR AT TOP -->
     <section aria-label="Acciones principales" class="grid grid-cols-12 gap-2">
       <button type="button" onclick="openModal('addModal')" class="col-span-7 sm:col-span-8 h-14 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
         <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center">
@@ -140,7 +143,7 @@
       </button>
     </section>
 
-    <!-- Hidden Camera / Gallery Inputs -->
+    <!-- Hidden Camera & Gallery Inputs -->
     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptFile(event)">
     <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleReceiptFile(event)">
 
@@ -163,8 +166,8 @@
       </div>
     </div>
 
-    <!-- Month Switcher Bar -->
-    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-1.5">
+    <!-- Month Navigation Bar -->
+    <section aria-label="Navegación mensual" class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1">
         <button type="button" onclick="navigateMonth(-1)" title="Mes anterior" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95">
           <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -174,23 +177,23 @@
         </button>
       </div>
 
-      <div class="flex-1 flex items-center justify-center gap-1.5 min-w-0">
-        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" aria-label="Seleccionar mes" class="w-full max-w-[240px] text-xs font-bold bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate">
+      <div class="flex-1 flex items-center justify-center min-w-0">
+        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" aria-label="Seleccionar mes" class="w-full max-w-[250px] text-xs font-bold bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate tabular-nums">
         </select>
       </div>
 
       <button type="button" onclick="goToCurrentMonth()" class="px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200/80 dark:border-emerald-800 rounded-xl transition flex-shrink-0">
         Hoy
       </button>
-    </div>
+    </section>
 
-    <!-- Compact Fintech Summary Card + Budget Progress + Collapsible Chart -->
+    <!-- Modern Fintech Summary Card + Budget Progress + Collapsible Chart -->
     <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-3xl p-4 shadow-lg border border-slate-800/80 space-y-3 relative overflow-hidden">
       <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="flex items-start justify-between gap-2 relative">
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="totalCardLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 truncate">Mes • Usuario</span>
             <span id="receiptCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200 tabular-nums">0 gastos</span>
           </div>
@@ -204,35 +207,36 @@
           </button>
           <button type="button" onclick="toggleChartPanel()" title="Ver gráfico mensual" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-slate-100 transition flex items-center gap-1">
             <i class="fa-solid fa-chart-pie text-[10px] text-emerald-300"></i>
-            <span id="chartToggleText">Gráfico</span>
+            <span>Gráfico</span>
           </button>
         </div>
       </div>
 
       <!-- Budget Progress Bar -->
       <div class="space-y-1 relative">
-        <div class="flex items-center justify-between text-[11px]">
-          <span id="budgetProgressLabel" class="text-slate-300 font-medium">Sin presupuesto mensual fijado</span>
-          <span id="budgetProgressPct" class="font-bold tabular-nums text-emerald-300"></span>
+        <div class="flex items-center justify-between text-[11px] gap-2">
+          <span id="budgetProgressLabel" class="text-slate-300 font-medium truncate">Sin presupuesto mensual fijado</span>
+          <span id="budgetProgressPct" class="font-bold tabular-nums text-emerald-300 flex-shrink-0"></span>
         </div>
         <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
           <div id="budgetProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
-      <!-- Secondary Row: Family Total + Export -->
-      <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-slate-300 relative">
-        <div class="flex items-center gap-1.5 truncate">
-          <span id="historicalLabel">Total familia:</span>
-          <span id="historicalTotal" class="font-bold text-white tabular-nums">0,00 €</span>
+      <!-- Secondary Row: Top Spender + Family Total + Excel Export -->
+      <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-slate-300 gap-2 flex-wrap relative">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="truncate">Top: <b id="topSpenderLabel" class="text-white">—</b></span>
+          <span class="text-white/20">|</span>
+          <span class="truncate">Familia: <b id="historicalTotal" class="text-white tabular-nums">0,00 €</b></span>
         </div>
-        <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-bold transition">
+        <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-bold transition flex-shrink-0">
           <i class="fa-solid fa-file-excel"></i>
           <span>Exportar .xlsx</span>
         </button>
       </div>
 
-      <!-- Collapsible Donut Chart Panel -->
+      <!-- Collapsible Monthly Donut Chart Panel -->
       <div id="chartPanel" class="hidden pt-3 border-t border-white/10 space-y-2.5 relative">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-slate-200">Distribución del período</span>
@@ -250,14 +254,14 @@
       </div>
     </section>
 
-    <!-- Instant Search + Photo Filter Pills + Category Filter -->
+    <!-- Instant Search + Category + Photo Filter Pills -->
     <section class="bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-2">
       <div class="flex gap-2">
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-          <input type="text" id="searchInput" oninput="renderExpenses()" placeholder="Buscar comercio, concepto o nota..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <input type="text" id="searchInput" oninput="refreshAllUI()" placeholder="Buscar comercio, concepto o nota..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
         </div>
-        <select id="categoryFilter" onchange="renderExpenses()" aria-label="Filtrar por categoría" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <select id="categoryFilter" onchange="refreshAllUI()" aria-label="Filtrar por categoría" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="ALL">Categorías</option>
           <option value="Comida / Super">Comida / Super</option>
           <option value="Transporte">Transporte</option>
@@ -268,7 +272,6 @@
         </select>
       </div>
 
-      <!-- Photo Filter Pills -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" id="pillPhotoAll" onclick="setPhotoFilter('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-emerald-600 text-white transition">Todos</button>
@@ -283,28 +286,26 @@
       </div>
     </section>
 
-    <!-- Ultra-Compact Expense List Container -->
+    <!-- Ultra-Compact Expense List with Multi-Select & Swipe -->
     <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
-      <!-- List Header with Select All -->
       <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/80">
         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
           <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500">
-          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Gastos</span>
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Seleccionar todo</span>
           <span id="filteredBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 tabular-nums">0</span>
         </label>
         <span class="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">Desliza izq. borrar • der. editar</span>
       </div>
 
-      <!-- Compact Rows Container -->
       <div id="expenseListContainer" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
 
-      <!-- Empty State -->
+      <!-- Clean Empty State -->
       <div id="emptyState" class="hidden p-7 text-center">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-xl mb-2.5">
           <i class="fa-solid fa-receipt"></i>
         </div>
         <p id="emptyStateTitle" class="text-xs font-bold text-slate-700 dark:text-slate-200">No hay gastos en este período</p>
-        <p id="emptyStateDesc" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-xs mx-auto">Pulsa "+ Añadir gasto" arriba o escanea un ticket para empezar.</p>
+        <p id="emptyStateDesc" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-xs mx-auto">Pulsa "+ Añadir gasto" arriba o escanea un ticket para registrar el primero.</p>
         <button type="button" id="emptyResetFiltersBtn" onclick="resetFilters()" class="hidden mt-3 px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           Quitar filtros
         </button>
@@ -313,11 +314,11 @@
 
     <!-- Footer with Version -->
     <footer class="text-center text-[11px] text-slate-400 dark:text-slate-600 pt-2 pb-4">
-      GastoScan <span class="app-version-text font-semibold">v2.1</span> • Gestión familiar de gastos y recibos
+      GastoScan <span class="app-version-text font-semibold">v2.2</span> • Control familiar de gastos y recibos
     </footer>
   </main>
 
-  <!-- Floating Bulk Action Bar (Visible when >=1 expense selected) -->
+  <!-- Floating Bulk Action Bar -->
   <div id="bulkActionBar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-slate-900 dark:bg-slate-800 text-white rounded-2xl shadow-2xl border border-slate-700 px-3 py-2.5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0">
       <span id="bulkSelectedCount" class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center tabular-nums flex-shrink-0">0</span>
@@ -333,12 +334,12 @@
         </button>
       </div>
     </div>
-    <button type="button" onclick="clearSelection()" title="Cancelar selección" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center flex-shrink-0">
+    <button type="button" onclick="clearSelection()" title="Limpiar selección" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center flex-shrink-0">
       <i class="fa-solid fa-xmark text-xs"></i>
     </button>
   </div>
 
-  <!-- Sleek Minimal Floating Bottom Dock (One-thumb reach when scrolled) -->
+  <!-- Sleek Floating Bottom Dock -->
   <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-sm bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-between gap-1">
     <button type="button" onclick="triggerReceiptScan()" class="flex-1 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center justify-center">
       <i class="fa-solid fa-camera text-sm text-emerald-600 dark:text-emerald-400"></i>
@@ -366,7 +367,7 @@
           </div>
           <div>
             <h3 id="modalTitle" class="text-sm font-extrabold">Añadir gasto</h3>
-            <p class="text-[11px] text-slate-400">Coma o punto en decimales (ej: 12,50)</p>
+            <p class="text-[11px] text-slate-400">Admite coma o punto (ej: 12,50 o 12.50)</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('addModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
@@ -377,11 +378,11 @@
       <form id="expenseForm" onsubmit="handleFormSubmit(event)" novalidate class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
         <input type="hidden" id="expenseId">
 
-        <!-- Quick OCR Bar inside Form -->
+        <!-- Quick OCR Bar -->
         <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/70 rounded-2xl p-2.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400 text-sm"></i>
-            <span class="font-semibold text-emerald-900 dark:text-emerald-200 truncate">Rellenar desde foto del ticket</span>
+            <span class="font-semibold text-emerald-900 dark:text-emerald-200 truncate">Leer ticket automáticamente</span>
           </div>
           <div class="flex gap-1.5 flex-shrink-0">
             <button type="button" onclick="triggerReceiptScan()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] flex items-center gap-1">
@@ -399,7 +400,7 @@
             <img id="receiptPreviewImg" src="" alt="Recibo" class="w-12 h-12 object-cover rounded-xl border border-slate-300 dark:border-slate-600 bg-white">
             <div class="flex-1 min-w-0">
               <p class="font-bold text-[11px] truncate">Foto del ticket adjuntada</p>
-              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Revisa importe y fecha antes de guardar</p>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Verifica importe y fecha antes de guardar</p>
             </div>
             <button type="button" onclick="removeAttachedReceipt()" class="text-rose-500 hover:text-rose-600 px-2 py-1">
               <i class="fa-solid fa-trash"></i>
@@ -408,7 +409,7 @@
           <div id="ocrRawTextContainer" class="hidden bg-white dark:bg-slate-900 rounded-xl p-2 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 max-h-16 overflow-y-auto font-mono"></div>
         </div>
 
-        <!-- Amount & Date (Día / Mes / Año) -->
+        <!-- Amount & Triple Date Dropdown (Día / Mes / Año) -->
         <div class="grid grid-cols-12 gap-2.5">
           <div class="col-span-5">
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formImporte">Importe (€) *</label>
@@ -420,14 +421,14 @@
           <div class="col-span-7">
             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Fecha (Día / Mes / Año) *</label>
             <div class="grid grid-cols-3 gap-1">
-              <select id="formDia" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-              <select id="formMes" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <select id="formDia" onchange="clampDayToMonth()" aria-label="Día" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <select id="formMes" onchange="clampDayToMonth()" aria-label="Mes" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="01">Ene</option><option value="02">Feb</option><option value="03">Mar</option>
                 <option value="04">Abr</option><option value="05">May</option><option value="06">Jun</option>
                 <option value="07">Jul</option><option value="08">Ago</option><option value="09">Sep</option>
                 <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option>
               </select>
-              <select id="formAnio" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <select id="formAnio" onchange="clampDayToMonth()" aria-label="Año" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             </div>
           </div>
         </div>
@@ -463,7 +464,7 @@
           </div>
         </div>
 
-        <!-- Optional Notes -->
+        <!-- Notes -->
         <div>
           <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formNotas">Notas (opcional)</label>
           <input type="text" id="formNotas" placeholder="Detalle rápido..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -517,30 +518,30 @@
     </div>
   </div>
 
-  <!-- DELETE CONFIRMATION MODAL -->
-  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <!-- CUSTOM CONFIRMATION MODAL (Single Delete, Bulk Delete, Clear All Local Data) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-trash-can"></i>
       </div>
       <div>
-        <h3 id="deleteConfirmTitle" class="text-sm font-extrabold">¿Eliminar gasto?</h3>
-        <p id="deleteConfirmDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Esta acción no se puede deshacer.</p>
+        <h3 id="confirmModalTitle" class="text-sm font-extrabold">¿Confirmar acción?</h3>
+        <p id="confirmModalDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Esta acción no se puede deshacer.</p>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">Cancelar</button>
-        <button type="button" onclick="confirmDeleteAction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-extrabold">Sí, eliminar</button>
+        <button type="button" onclick="closeModal('confirmModal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">Cancelar</button>
+        <button type="button" id="confirmModalBtn" onclick="executePendingConfirm()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-extrabold">Sí, eliminar</button>
       </div>
     </div>
   </div>
 
-  <!-- SETTINGS, DEVICE PINNING & CLOUD SYNC MODAL -->
+  <!-- SETTINGS, DEVICE PINNING, CLOUD SYNC & CLEAR DATA MODAL -->
   <div id="cloudModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-extrabold">Ajustes y Nube</h3>
-          <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">v2.1</span>
+          <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">v2.2</span>
         </div>
         <button type="button" onclick="closeModal('cloudModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
           <i class="fa-solid fa-xmark text-sm"></i>
@@ -567,12 +568,20 @@
           <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
             <div>📱 <b>David:</b> Teléfono fijado manualmente</div>
             <div>🍏 <b>Marta:</b> iPhone / iPad (iOS)</div>
-            <div>📱 <b>Marco:</b> Samsung Galaxy A36</div>
+            <div>📱 <b>Marco:</b> Samsung Galaxy A36 / Samsung</div>
             <div>💻 <b>Jaime:</b> Tablet Xiaomi / Android</div>
             <div>👵 <b>Dolores:</b> Cualquier otro dispositivo</div>
           </div>
           <button type="button" onclick="markCurrentDeviceAsDavid()" class="w-full py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-fingerprint text-emerald-400"></i> Fijar este teléfono como el de David
+            <i class="fa-solid fa-fingerprint text-emerald-400"></i> Fijar este móvil como el de David
+          </button>
+        </div>
+
+        <!-- Danger Zone: Clear All Local Data -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <span class="block font-bold text-rose-600 dark:text-rose-400">Mantenimiento local</span>
+          <button type="button" onclick="requestClearAllLocalData()" class="w-full py-2.5 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900 rounded-xl font-bold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-broom"></i> Vaciar todos los datos locales
           </button>
         </div>
       </div>
@@ -599,10 +608,10 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.1';
-    const STORAGE_KEY = 'gastoscan_data_v3';
-    const LEGACY_KEYS = ['gastoscan_data_v2', 'gastoscan_data_v1'];
-    const DELETED_IDS_KEY = 'gastoscan_deleted_ids_v1';
+    const APP_VERSION = 'v2.2';
+    const STORAGE_KEY = 'gastoscan_data_v4';
+    const LEGACY_KEYS = ['gastoscan_data_v3', 'gastoscan_data_v2', 'gastoscan_data_v1'];
+    const DELETED_IDS_KEY = 'gastoscan_deleted_ids_v2';
     const BUDGETS_KEY = 'gastoscan_budgets_v1';
     const ACTIVE_USER_KEY = 'gastoscan_active_user';
     const THIS_PHONE_IS_DAVID_KEY = 'gastoscan_device_is_david';
@@ -630,46 +639,45 @@
       'Otros': '#64748b'
     };
 
+    // Application State (NEVER seeded with demo data)
     let expenses = [];
-    let deletedIds = [];
+    let deletedIds = new Set();
     let budgets = { global: 0, categories: {} };
     let activeUser = 'David';
     let selectedMonth = '';
     let photoFilter = 'ALL';
     let selectedIds = new Set();
     let currentReceiptImageBase64 = null;
-    let pendingDeleteMode = null; // 'single' | 'bulk'
-    let pendingDeleteId = null;
+    let pendingConfirmAction = null; // { type: 'single' | 'bulk' | 'clearAll', id?: string }
     let bulkModalMode = 'category';
     let chartMode = 'category';
     let chartInstance = null;
-    let detectedDeviceSummary = { user: 'Dolores', label: 'Dolores' };
+    let detectedDeviceSummary = { user: 'Dolores', label: 'General (Dolores)', icon: 'fa-laptop' };
     let googleScriptUrl = localStorage.getItem(GOOGLE_SCRIPT_URL_KEY) || '';
     let isSyncing = false;
 
     // --- Dynamic PWA Manifest ---
     (function injectManifest() {
-      const manifest = {
-        name: 'GastoScan',
-        short_name: 'GastoScan',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#020617',
-        theme_color: '#059669',
-        icons: [{
-          src: document.querySelector('link[rel="icon"]').href,
-          sizes: '192x192',
-          type: 'image/svg+xml'
-        }]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
+      try {
+        const iconHref = document.querySelector('link[rel="icon"]').href;
+        const manifest = {
+          name: 'GastoScan',
+          short_name: 'GastoScan',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#059669',
+          icons: [{ src: iconHref, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
     })();
 
-    // --- Theme (Auto + Manual) ---
+    // --- Theme (Automatic + Manual) ---
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY);
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -691,7 +699,7 @@
       if (chartInstance) renderChart();
     }
 
-    // --- Date & Decimal Helpers ---
+    // --- Timezone-Safe Date & Flexible Decimal Helpers ---
     function getLocalTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -722,16 +730,28 @@
         return `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-${String(rawDate.getDate()).padStart(2, '0')}`;
       }
       const str = String(rawDate).trim();
+      if (!str) return getLocalTodayStr();
+
+      // ISO string with time: extract date in local timezone safely
       if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
         const d = new Date(str);
-        if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
       }
       const ymd = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
-      if (ymd) return `${ymd[1]}-${String(Math.min(12, Math.max(1, +ymd[2]))).padStart(2, '0')}-${String(Math.min(31, Math.max(1, +ymd[3]))).padStart(2, '0')}`;
+      if (ymd) {
+        const yyyy = ymd[1];
+        const mm = String(Math.min(12, Math.max(1, parseInt(ymd[2], 10)))).padStart(2, '0');
+        const dd = String(Math.min(31, Math.max(1, parseInt(ymd[3], 10)))).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
       const dmy = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
       if (dmy) {
         const yyyy = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
-        return `${yyyy}-${String(Math.min(12, Math.max(1, +dmy[2]))).padStart(2, '0')}-${String(Math.min(31, Math.max(1, +dmy[1]))).padStart(2, '0')}`;
+        const mm = String(Math.min(12, Math.max(1, parseInt(dmy[2], 10)))).padStart(2, '0');
+        const dd = String(Math.min(31, Math.max(1, parseInt(dmy[1], 10)))).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
       }
       return getLocalTodayStr();
     }
@@ -773,7 +793,9 @@
       const m = parseInt(document.getElementById('formMes').value, 10);
       const maxD = new Date(y, m, 0).getDate();
       const diaSel = document.getElementById('formDia');
-      if (parseInt(diaSel.value, 10) > maxD) diaSel.value = String(maxD).padStart(2, '0');
+      if (parseInt(diaSel.value, 10) > maxD) {
+        diaSel.value = String(maxD).padStart(2, '0');
+      }
     }
 
     // --- Device Auto-Detection ---
@@ -784,77 +806,99 @@
       const minDim = Math.min(window.screen.width || window.innerWidth, window.screen.height || window.innerHeight);
 
       if (localStorage.getItem(THIS_PHONE_IS_DAVID_KEY) === 'true') {
-        return { user: 'David', label: 'Móvil David' };
+        return { user: 'David', label: 'Móvil David', icon: 'fa-mobile-screen' };
       }
       if (/iphone|ipad|ipod/.test(ua) || (platform.includes('mac') && navigator.maxTouchPoints > 1)) {
-        return { user: 'Marta', label: 'Apple (Marta)' };
+        return { user: 'Marta', label: 'Apple (Marta)', icon: 'fa-apple-whole' };
       }
-      if (/sm-a366|a366|galaxy a36|sm-a36/.test(ua) || (/samsung/.test(ua) && ua.includes('a36'))) {
-        return { user: 'Marco', label: 'Samsung A36' };
+      if (/sm-a366|a366|galaxy a36|sm-a36|samsung/.test(ua)) {
+        return { user: 'Marco', label: 'Samsung (Marco)', icon: 'fa-mobile-screen-button' };
       }
       if (/xiaomi|redmi|poco|mi pad/.test(ua) || (minDim >= 600 && isTouch && /android/.test(ua))) {
-        return { user: 'Jaime', label: 'Tablet Xiaomi' };
+        return { user: 'Jaime', label: 'Tablet Xiaomi', icon: 'fa-tablet-screen-button' };
       }
-      return { user: 'Dolores', label: 'General (Dolores)' };
+      return { user: 'Dolores', label: 'Dolores', icon: 'fa-laptop' };
     }
 
     function markCurrentDeviceAsDavid() {
       localStorage.setItem(THIS_PHONE_IS_DAVID_KEY, 'true');
-      detectedDeviceSummary = { user: 'David', label: 'Móvil David' };
-      changeActiveUser('David');
+      detectedDeviceSummary = { user: 'David', label: 'Móvil David', icon: 'fa-mobile-screen' };
       updateDeviceUI();
+      changeActiveUser('David');
       closeModal('cloudModal');
-      showToast('Teléfono fijado como David', 'success');
+      showToast('Este móvil ha quedado fijado como David', 'success');
     }
 
     function updateDeviceUI() {
       document.getElementById('deviceDetectedLabel').textContent = detectedDeviceSummary.label;
+      document.getElementById('deviceBadgeIcon').className = `fa-solid ${detectedDeviceSummary.icon} text-[9px]`;
       const dm = document.getElementById('debugDeviceMatch');
       if (dm) dm.textContent = `Asignado a ${detectedDeviceSummary.user}`;
     }
 
-    // --- Storage ---
+    // --- Storage (NEVER auto-injects demo data) ---
     function loadData() {
+      try {
+        const delRaw = JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
+        deletedIds = new Set(Array.isArray(delRaw) ? delRaw.map(String) : []);
+      } catch {
+        deletedIds = new Set();
+      }
+
       let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
+      if (raw === null) {
         for (const k of LEGACY_KEYS) {
-          if (localStorage.getItem(k)) { raw = localStorage.getItem(k); break; }
+          const legacyVal = localStorage.getItem(k);
+          if (legacyVal !== null) {
+            raw = legacyVal;
+            break;
+          }
         }
       }
-      try {
-        const parsed = raw ? JSON.parse(raw) : [];
-        expenses = Array.isArray(parsed) ? parsed.map(e => ({
-          id: String(e.id || Date.now() + Math.random()),
-          fecha: normalizeDateString(e.fecha),
-          concepto: String(e.concepto || 'Sin concepto'),
-          importe: parseFlexibleAmount(e.importe) || 0,
-          quien: TEAM_MEMBERS.includes(e.quien) ? e.quien : 'David',
-          categoria: CATEGORIES.includes(e.categoria) ? e.categoria : 'Otros',
-          notas: String(e.notas || ''),
-          receiptImage: e.receiptImage || null,
-          updatedAt: e.updatedAt || Date.now()
-        })) : [];
-      } catch { expenses = []; }
 
-      try {
-        const del = JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
-        deletedIds = Array.isArray(del) ? del.map(String) : [];
-      } catch { deletedIds = []; }
+      if (raw === null) {
+        expenses = [];
+      } else {
+        try {
+          const parsed = JSON.parse(raw);
+          expenses = Array.isArray(parsed)
+            ? parsed
+                .filter(e => e && !deletedIds.has(String(e.id)))
+                .map(e => ({
+                  id: String(e.id || Date.now() + Math.random()),
+                  fecha: normalizeDateString(e.fecha),
+                  concepto: String(e.concepto || 'Sin concepto'),
+                  importe: parseFlexibleAmount(e.importe) || 0,
+                  quien: TEAM_MEMBERS.includes(e.quien) ? e.quien : 'David',
+                  categoria: CATEGORIES.includes(e.categoria) ? e.categoria : 'Otros',
+                  notas: String(e.notas || ''),
+                  receiptImage: e.receiptImage || null,
+                  updatedAt: Number(e.updatedAt) || Date.now()
+                }))
+            : [];
+        } catch {
+          expenses = [];
+        }
+      }
 
       try {
         const b = JSON.parse(localStorage.getItem(BUDGETS_KEY) || '{}');
         budgets = { global: Number(b.global) || 0, categories: b.categories || {} };
-      } catch { budgets = { global: 0, categories: {} }; }
+      } catch {
+        budgets = { global: 0, categories: {} };
+      }
     }
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
-      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds));
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(deletedIds)));
     }
 
-    // --- Init ---
+    // --- Startup ---
     window.onload = function() {
-      document.querySelectorAll('.app-version-badge, .app-version-text').forEach(el => el.textContent = APP_VERSION);
+      document.querySelectorAll('.app-version-badge, .app-version-text').forEach(el => {
+        el.textContent = APP_VERSION;
+      });
       initTheme();
       initDateSelectsUI();
       loadData();
@@ -866,36 +910,18 @@
       document.getElementById('userSelector').value = activeUser;
       updateDeviceUI();
       updateCloudStatusUI();
-      initMonthPicker();
-      renderExpenses();
+      refreshAllUI();
 
-      if (googleScriptUrl) syncWithGoogleSheets(false);
+      if (googleScriptUrl) {
+        syncWithGoogleSheets(false);
+      }
     };
 
-    // --- Navigation & Filters ---
-    function changeActiveUser(user) {
-      activeUser = user;
-      localStorage.setItem(ACTIVE_USER_KEY, user);
-      document.getElementById('userSelector').value = user;
-      clearSelection();
-      renderExpenses();
-    }
-
-    function setPhotoFilter(mode) {
-      photoFilter = mode;
-      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-emerald-600 text-white transition';
-      const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-      document.getElementById('pillPhotoAll').className = mode === 'ALL' ? activeCls : idleCls;
-      document.getElementById('pillPhotoWith').className = mode === 'WITH' ? activeCls : idleCls;
-      document.getElementById('pillPhotoWithout').className = mode === 'WITHOUT' ? activeCls : idleCls;
-      renderExpenses();
-    }
-
-    function resetFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('categoryFilter').value = 'ALL';
-      setPhotoFilter('ALL');
-      changeActiveUser('ALL');
+    // --- SINGLE UNIFIED UI REFRESH ---
+    function refreshAllUI() {
+      renderMonthSelector();
+      renderExpensesAndSummary();
+      updateBulkUI();
     }
 
     function getMonthName(ym) {
@@ -904,37 +930,64 @@
       return `${MONTH_NAMES_ES[parseInt(m, 10) - 1] || m} ${y}`;
     }
 
-    function initMonthPicker() {
+    // Dynamically recalculates counts for the activeUser (or all users if 'ALL')
+    function renderMonthSelector() {
       const sel = document.getElementById('monthSelector');
-      const set = new Set();
-      const cy = new Date().getFullYear();
-      for (let m = 1; m <= 12; m++) set.add(`${cy}-${String(m).padStart(2, '0')}`);
-      expenses.forEach(e => set.add(getYearMonthFromDate(e.fecha)));
-      if (selectedMonth && selectedMonth !== 'ALL') set.add(selectedMonth);
+      if (!sel) return;
 
-      const sorted = Array.from(set).sort().reverse();
-      sel.innerHTML = `<option value="ALL">📑 Todo el Histórico (${expenses.length})</option>`;
-      sorted.forEach(ym => {
-        const count = expenses.filter(e => getYearMonthFromDate(e.fecha) === ym).length;
+      const userScoped = activeUser === 'ALL'
+        ? expenses
+        : expenses.filter(e => e.quien === activeUser);
+
+      const monthSet = new Set();
+      const activeYear = (selectedMonth && selectedMonth !== 'ALL')
+        ? parseInt(selectedMonth.split('-')[0], 10)
+        : new Date().getFullYear();
+
+      for (let m = 1; m <= 12; m++) {
+        monthSet.add(`${activeYear}-${String(m).padStart(2, '0')}`);
+      }
+      monthSet.add(getLocalCurrentYearMonth());
+      userScoped.forEach(e => monthSet.add(getYearMonthFromDate(e.fecha)));
+      if (selectedMonth && selectedMonth !== 'ALL') monthSet.add(selectedMonth);
+
+      const sortedMonths = Array.from(monthSet).sort().reverse();
+      sel.innerHTML = '';
+
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = `📑 Todo el Histórico (${userScoped.length})`;
+      sel.appendChild(allOpt);
+
+      sortedMonths.forEach(ym => {
+        const count = userScoped.filter(e => getYearMonthFromDate(e.fecha) === ym).length;
         const opt = document.createElement('option');
         opt.value = ym;
-        opt.textContent = count > 0 ? `${getMonthName(ym)} (${count})` : getMonthName(ym);
+        opt.textContent = `${getMonthName(ym)} (${count})`;
         sel.appendChild(opt);
       });
+
       sel.value = selectedMonth || getLocalCurrentYearMonth();
+    }
+
+    function changeActiveUser(user) {
+      activeUser = user;
+      localStorage.setItem(ACTIVE_USER_KEY, user);
+      document.getElementById('userSelector').value = user;
+      selectedIds.clear();
+      refreshAllUI();
     }
 
     function changeSelectedMonth(ym) {
       selectedMonth = ym;
-      clearSelection();
-      renderExpenses();
+      selectedIds.clear();
+      refreshAllUI();
     }
 
     function goToCurrentMonth() {
       selectedMonth = getLocalCurrentYearMonth();
-      initMonthPicker();
-      clearSelection();
-      renderExpenses();
+      selectedIds.clear();
+      refreshAllUI();
     }
 
     function navigateMonth(dir) {
@@ -945,38 +998,67 @@
         const d = new Date(y, m - 1 + dir, 15, 12, 0, 0);
         selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       }
-      initMonthPicker();
-      clearSelection();
-      renderExpenses();
+      selectedIds.clear();
+      refreshAllUI();
+    }
+
+    function setPhotoFilter(mode) {
+      photoFilter = mode;
+      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-emerald-600 text-white transition';
+      const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      document.getElementById('pillPhotoAll').className = mode === 'ALL' ? activeCls : idleCls;
+      document.getElementById('pillPhotoWith').className = mode === 'WITH' ? activeCls : idleCls;
+      document.getElementById('pillPhotoWithout').className = mode === 'WITHOUT' ? activeCls : idleCls;
+      refreshAllUI();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'ALL';
+      photoFilter = 'ALL';
+      setPhotoFilter('ALL');
+      changeActiveUser('ALL');
     }
 
     function getFilteredExpenses() {
       const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const cat = document.getElementById('categoryFilter').value;
-      return expenses.filter(e => {
-        if (selectedMonth !== 'ALL' && getYearMonthFromDate(e.fecha) !== selectedMonth) return false;
-        if (activeUser !== 'ALL' && e.quien !== activeUser) return false;
-        if (cat !== 'ALL' && e.categoria !== cat) return false;
-        if (photoFilter === 'WITH' && !e.receiptImage) return false;
-        if (photoFilter === 'WITHOUT' && e.receiptImage) return false;
-        if (search && !`${e.concepto} ${e.quien} ${e.notas} ${e.categoria}`.toLowerCase().includes(search)) return false;
-        return true;
-      }).sort((a, b) => normalizeDateString(b.fecha).localeCompare(normalizeDateString(a.fecha)) || (b.updatedAt || 0) - (a.updatedAt || 0));
+      return expenses
+        .filter(e => {
+          if (selectedMonth !== 'ALL' && getYearMonthFromDate(e.fecha) !== selectedMonth) return false;
+          if (activeUser !== 'ALL' && e.quien !== activeUser) return false;
+          if (cat !== 'ALL' && e.categoria !== cat) return false;
+          if (photoFilter === 'WITH' && !e.receiptImage) return false;
+          if (photoFilter === 'WITHOUT' && e.receiptImage) return false;
+          if (search && !`${e.concepto} ${e.quien} ${e.notas} ${e.categoria}`.toLowerCase().includes(search)) return false;
+          return true;
+        })
+        .sort((a, b) => normalizeDateString(b.fecha).localeCompare(normalizeDateString(a.fecha)) || (b.updatedAt || 0) - (a.updatedAt || 0));
     }
 
-    // --- Render List, Summary, Budget & Chart ---
-    function renderExpenses() {
+    function renderExpensesAndSummary() {
       const filtered = getFilteredExpenses();
-      const monthAll = expenses.filter(e => selectedMonth === 'ALL' || getYearMonthFromDate(e.fecha) === selectedMonth);
+      const monthAllUsers = expenses.filter(e => selectedMonth === 'ALL' || getYearMonthFromDate(e.fecha) === selectedMonth);
       const visibleTotal = filtered.reduce((s, e) => s + (Number(e.importe) || 0), 0);
-      const monthAllTotal = monthAll.reduce((s, e) => s + (Number(e.importe) || 0), 0);
+      const monthAllTotal = monthAllUsers.reduce((s, e) => s + (Number(e.importe) || 0), 0);
 
+      // Summary card
       document.getElementById('totalCardLabel').textContent = `${selectedMonth === 'ALL' ? 'Histórico' : getMonthName(selectedMonth)} • ${activeUser === 'ALL' ? 'Todos' : activeUser}`;
       document.getElementById('totalExpenseAmount').textContent = formatCurrency(visibleTotal);
       document.getElementById('receiptCount').textContent = `${filtered.length} gasto${filtered.length === 1 ? '' : 's'}`;
       document.getElementById('historicalTotal').textContent = formatCurrency(monthAllTotal);
       document.getElementById('filteredBadge').textContent = filtered.length;
       document.getElementById('showAllUsersBtn').classList.toggle('hidden', activeUser === 'ALL');
+
+      // Top spender in selected month
+      if (monthAllUsers.length === 0) {
+        document.getElementById('topSpenderLabel').textContent = '—';
+      } else {
+        const byPerson = {};
+        monthAllUsers.forEach(e => { byPerson[e.quien] = (byPerson[e.quien] || 0) + (Number(e.importe) || 0); });
+        const top = Object.entries(byPerson).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('topSpenderLabel').textContent = top ? `${top[0]} (${formatCurrency(top[1])})` : '—';
+      }
 
       // Budget progress bar
       const bLabel = document.getElementById('budgetProgressLabel');
@@ -991,34 +1073,39 @@
         bPct.textContent = `${pct}%`;
         bBar.style.width = `${Math.min(100, pct)}%`;
         bBar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-400' : 'bg-emerald-400')}`;
-        bPct.className = `font-bold tabular-nums ${pct >= 100 ? 'text-rose-400' : (pct >= 80 ? 'text-amber-300' : 'text-emerald-300')}`;
+        bPct.className = `font-bold tabular-nums flex-shrink-0 ${pct >= 100 ? 'text-rose-400' : (pct >= 80 ? 'text-amber-300' : 'text-emerald-300')}`;
       } else {
-        bLabel.textContent = selectedMonth === 'ALL' ? 'Vista histórica acumulada' : 'Toca Presupuesto para fijar un límite mensual';
+        bLabel.textContent = selectedMonth === 'ALL' ? 'Vista histórica acumulada' : 'Pulsa Presupuesto para fijar un límite mensual';
         bPct.textContent = '';
         bBar.style.width = '0%';
       }
 
+      // Update chart if visible
       if (!document.getElementById('chartPanel').classList.contains('hidden')) {
         renderChart(filtered);
       }
 
+      // Render ultra-compact list
       const container = document.getElementById('expenseListContainer');
       const empty = document.getElementById('emptyState');
       container.innerHTML = '';
 
       if (filtered.length === 0) {
         empty.classList.remove('hidden');
-        const hasAnyInMonth = monthAll.length > 0;
-        document.getElementById('emptyStateTitle').textContent = hasAnyInMonth ? 'Sin resultados con estos filtros' : `No hay gastos en ${getMonthName(selectedMonth)}`;
+        const hasAnyInMonth = monthAllUsers.length > 0;
+        document.getElementById('emptyStateTitle').textContent = hasAnyInMonth
+          ? 'No hay gastos con estos filtros'
+          : `No hay gastos en ${getMonthName(selectedMonth)}`;
         document.getElementById('emptyResetFiltersBtn').classList.toggle('hidden', !hasAnyInMonth);
-        updateBulkUI();
         return;
       }
+
       empty.classList.add('hidden');
 
       filtered.forEach(exp => {
+        const idStr = String(exp.id);
         const uColor = USER_COLORS[exp.quien] || USER_COLORS.David;
-        const isChecked = selectedIds.has(String(exp.id));
+        const isChecked = selectedIds.has(idStr);
         const [, mm, dd] = normalizeDateString(exp.fecha).split('-');
 
         const wrapper = document.createElement('div');
@@ -1028,36 +1115,33 @@
             <span class="text-emerald-600"><i class="fa-solid fa-pen mr-1"></i>Editar</span>
             <span class="text-rose-600">Borrar<i class="fa-solid fa-trash ml-1"></i></span>
           </div>
-          <div class="swipe-row relative bg-white dark:bg-slate-900 px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60" data-id="${exp.id}">
+          <div class="swipe-row relative bg-white dark:bg-slate-900 px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60" data-id="${escapeHtml(idStr)}">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectOne('${exp.id}', this.checked)" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 flex-shrink-0">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectOne('${escapeHtml(idStr)}', this.checked)" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 flex-shrink-0">
               <span class="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500 tabular-nums flex-shrink-0">${dd}/${mm}</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">${escapeHtml(exp.concepto)}</div>
                 <div class="flex items-center gap-1 mt-0.5 flex-wrap">
-                  <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${uColor.bg} ${uColor.text}">${escapeHtml(exp.quien)}</span>
-                  <span class="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 truncate max-w-[110px]">${escapeHtml(exp.categoria)}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${uColor.bg} ${uColor.text} leading-none">${escapeHtml(exp.quien)}</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 truncate max-w-[110px] leading-none">${escapeHtml(exp.categoria)}</span>
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">${formatCurrency(exp.importe)}</span>
-              ${exp.receiptImage ? `<button type="button" onclick="viewReceiptImage('${exp.id}')" title="Ver foto" class="w-6 h-6 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 flex items-center justify-center"><i class="fa-solid fa-image text-[11px]"></i></button>` : ''}
-              <button type="button" onclick="editExpense('${exp.id}')" title="Editar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
-              <button type="button" onclick="requestDeleteSingle('${exp.id}')" title="Borrar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mr-0.5">${formatCurrency(exp.importe)}</span>
+              ${exp.receiptImage ? `<button type="button" onclick="viewReceiptImage('${escapeHtml(idStr)}')" title="Ver foto" class="w-6 h-6 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 flex items-center justify-center"><i class="fa-solid fa-image text-[11px]"></i></button>` : ''}
+              <button type="button" onclick="editExpense('${escapeHtml(idStr)}')" title="Editar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+              <button type="button" onclick="requestDeleteSingle('${escapeHtml(idStr)}')" title="Borrar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
             </div>
           </div>
         `;
-        const row = wrapper.querySelector('.swipe-row');
-        attachSwipeHandlers(row, exp.id);
+        attachSwipeHandlers(wrapper.querySelector('.swipe-row'), idStr);
         container.appendChild(wrapper);
       });
-
-      updateBulkUI();
     }
 
-    // --- Touch Swipe Gestures (Left: Delete, Right: Edit) ---
-    function attachSwipeHandlers(el, id) {
+    // --- Touch Swipe Gestures ---
+    function attachSwipeHandlers(el, idStr) {
       let startX = 0, startY = 0, dx = 0, swiping = false;
       el.addEventListener('touchstart', e => {
         if (e.target.closest('button, input')) return;
@@ -1082,30 +1166,32 @@
         swiping = false;
         el.style.transition = 'transform 0.18s ease-out';
         el.style.transform = 'translateX(0px)';
-        if (dx <= -65) requestDeleteSingle(id);
-        else if (dx >= 65) editExpense(id);
+        if (dx <= -65) requestDeleteSingle(idStr);
+        else if (dx >= 65) editExpense(idStr);
       });
     }
 
     // --- Multi-Select & Bulk Actions ---
     function toggleSelectOne(id, checked) {
-      if (checked) selectedIds.add(String(id));
-      else selectedIds.delete(String(id));
+      const idStr = String(id);
+      if (checked) selectedIds.add(idStr);
+      else selectedIds.delete(idStr);
       updateBulkUI();
     }
 
     function toggleSelectAll(checked) {
       const visible = getFilteredExpenses();
-      visible.forEach(e => checked ? selectedIds.add(String(e.id)) : selectedIds.delete(String(e.id)));
-      renderExpenses();
+      visible.forEach(e => {
+        const idStr = String(e.id);
+        if (checked) selectedIds.add(idStr);
+        else selectedIds.delete(idStr);
+      });
+      refreshAllUI();
     }
 
     function clearSelection() {
       selectedIds.clear();
-      const sa = document.getElementById('selectAllCheckbox');
-      if (sa) sa.checked = false;
-      updateBulkUI();
-      document.querySelectorAll('#expenseListContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+      refreshAllUI();
     }
 
     function updateBulkUI() {
@@ -1115,13 +1201,17 @@
       bar.classList.toggle('hidden', count === 0);
       const visible = getFilteredExpenses();
       const sa = document.getElementById('selectAllCheckbox');
-      if (sa) sa.checked = visible.length > 0 && visible.every(e => selectedIds.has(String(e.id)));
+      if (sa) {
+        sa.checked = visible.length > 0 && visible.every(e => selectedIds.has(String(e.id)));
+      }
     }
 
     function openBulkModal(mode) {
       bulkModalMode = mode;
       const sel = document.getElementById('bulkModalSelect');
-      document.getElementById('bulkModalTitle').textContent = mode === 'category' ? `Cambiar categoría (${selectedIds.size})` : `Cambiar persona (${selectedIds.size})`;
+      document.getElementById('bulkModalTitle').textContent = mode === 'category'
+        ? `Cambiar categoría (${selectedIds.size})`
+        : `Cambiar persona (${selectedIds.size})`;
       const items = mode === 'category' ? CATEGORIES : TEAM_MEMBERS;
       sel.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join('');
       openModal('bulkModal');
@@ -1139,49 +1229,74 @@
       });
       saveData();
       closeModal('bulkModal');
-      clearSelection();
-      renderExpenses();
+      selectedIds.clear();
+      refreshAllUI();
       showToast('Gastos actualizados en lote', 'success');
       if (googleScriptUrl) syncWithGoogleSheets(false);
     }
 
-    // --- Delete Single & Bulk ---
+    // --- Deletions & Clear All Local Data (Strict String ID Comparison) ---
     function requestDeleteSingle(id) {
-      const target = expenses.find(e => String(e.id) === String(id));
+      const targetId = String(id);
+      const target = expenses.find(e => String(e.id) === targetId);
       if (!target) return;
-      pendingDeleteMode = 'single';
-      pendingDeleteId = String(id);
-      document.getElementById('deleteConfirmTitle').textContent = '¿Eliminar este gasto?';
-      document.getElementById('deleteConfirmDesc').textContent = `"${target.concepto}" por ${formatCurrency(target.importe)}`;
-      openModal('deleteConfirmModal');
+      pendingConfirmAction = { type: 'single', id: targetId };
+      document.getElementById('confirmModalTitle').textContent = '¿Eliminar este gasto?';
+      document.getElementById('confirmModalDesc').textContent = `"${target.concepto}" por ${formatCurrency(target.importe)}`;
+      document.getElementById('confirmModalBtn').textContent = 'Sí, eliminar';
+      openModal('confirmModal');
     }
 
     function requestBulkDelete() {
       if (selectedIds.size === 0) return;
-      pendingDeleteMode = 'bulk';
-      document.getElementById('deleteConfirmTitle').textContent = `¿Eliminar ${selectedIds.size} gastos?`;
-      document.getElementById('deleteConfirmDesc').textContent = 'Se eliminarán permanentemente de la lista y de la nube.';
-      openModal('deleteConfirmModal');
+      pendingConfirmAction = { type: 'bulk' };
+      document.getElementById('confirmModalTitle').textContent = `¿Eliminar ${selectedIds.size} gastos?`;
+      document.getElementById('confirmModalDesc').textContent = 'Se eliminarán permanentemente de este dispositivo y de la nube.';
+      document.getElementById('confirmModalBtn').textContent = 'Sí, eliminar';
+      openModal('confirmModal');
     }
 
-    function confirmDeleteAction() {
-      if (pendingDeleteMode === 'single' && pendingDeleteId) {
-        expenses = expenses.filter(e => String(e.id) !== pendingDeleteId);
-        if (!deletedIds.includes(pendingDeleteId)) deletedIds.push(pendingDeleteId);
-        selectedIds.delete(pendingDeleteId);
-      } else if (pendingDeleteMode === 'bulk') {
-        selectedIds.forEach(id => {
-          if (!deletedIds.includes(String(id))) deletedIds.push(String(id));
-        });
-        expenses = expenses.filter(e => !selectedIds.has(String(e.id)));
+    function requestClearAllLocalData() {
+      pendingConfirmAction = { type: 'clearAll' };
+      document.getElementById('confirmModalTitle').textContent = '¿Vaciar todos los datos locales?';
+      document.getElementById('confirmModalDesc').textContent = 'Se borrarán todos los gastos guardados en este dispositivo (y se limpiará la caché local).';
+      document.getElementById('confirmModalBtn').textContent = 'Sí, vaciar todo';
+      closeModal('cloudModal');
+      openModal('confirmModal');
+    }
+
+    function executePendingConfirm() {
+      if (!pendingConfirmAction) return;
+
+      if (pendingConfirmAction.type === 'single') {
+        const targetId = String(pendingConfirmAction.id);
+        expenses = expenses.filter(item => String(item.id) !== targetId);
+        deletedIds.add(targetId);
+        selectedIds.delete(targetId);
+        saveData();
+        showToast('Gasto eliminado', 'info');
+      } else if (pendingConfirmAction.type === 'bulk') {
+        selectedIds.forEach(id => deletedIds.add(String(id)));
+        expenses = expenses.filter(item => !selectedIds.has(String(item.id)));
         selectedIds.clear();
+        saveData();
+        showToast('Gastos eliminados', 'info');
+      } else if (pendingConfirmAction.type === 'clearAll') {
+        expenses.forEach(e => deletedIds.add(String(e.id)));
+        expenses = [];
+        selectedIds.clear();
+        LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+        saveData();
+        showToast('Datos locales vaciados por completo', 'info');
       }
-      saveData();
-      closeModal('deleteConfirmModal');
-      initMonthPicker();
-      renderExpenses();
-      showToast('Eliminado correctamente', 'info');
-      if (googleScriptUrl) syncWithGoogleSheets(false);
+
+      pendingConfirmAction = null;
+      closeModal('confirmModal');
+      refreshAllUI();
+
+      if (googleScriptUrl) {
+        syncWithGoogleSheets(false);
+      }
     }
 
     // --- Chart.js Donut ---
@@ -1193,8 +1308,12 @@
 
     function setChartMode(mode) {
       chartMode = mode;
-      document.getElementById('btnChartCat').className = mode === 'category' ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
-      document.getElementById('btnChartPerson').className = mode === 'person' ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+      document.getElementById('btnChartCat').className = mode === 'category'
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+      document.getElementById('btnChartPerson').className = mode === 'person'
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
       renderChart();
     }
 
@@ -1255,7 +1374,7 @@
       });
       localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgets));
       closeModal('budgetModal');
-      renderExpenses();
+      refreshAllUI();
       showToast('Presupuestos guardados', 'success');
     }
 
@@ -1271,22 +1390,43 @@
       const categoria = document.getElementById('formCategoria').value;
       const notas = document.getElementById('formNotas').value.trim();
 
-      if (!concepto) { showToast('Introduce un concepto', 'error'); document.getElementById('formConcepto').focus(); return; }
-      if (isNaN(importe) || importe <= 0) { showToast('Introduce un importe válido (ej: 12,50)', 'error'); document.getElementById('formImporte').focus(); return; }
+      if (!concepto) {
+        showToast('Introduce un concepto o comercio', 'error');
+        document.getElementById('formConcepto').focus();
+        return;
+      }
+      if (isNaN(importe) || importe <= 0) {
+        showToast('Introduce un importe válido (ej: 12,50)', 'error');
+        document.getElementById('formImporte').focus();
+        return;
+      }
 
       const now = Date.now();
       if (id) {
         const idx = expenses.findIndex(x => String(x.id) === String(id));
         if (idx !== -1) {
-          expenses[idx] = { ...expenses[idx], concepto, importe, fecha, quien, categoria, notas, receiptImage: currentReceiptImageBase64 || expenses[idx].receiptImage, updatedAt: now };
+          expenses[idx] = {
+            ...expenses[idx],
+            concepto, importe, fecha, quien, categoria, notas,
+            receiptImage: currentReceiptImageBase64 !== null ? currentReceiptImageBase64 : expenses[idx].receiptImage,
+            updatedAt: now
+          };
         }
         showToast('Gasto actualizado', 'success');
       } else {
-        expenses.unshift({ id: String(now), concepto, importe, fecha, quien, categoria, notas, receiptImage: currentReceiptImageBase64, updatedAt: now });
+        const newId = String(now);
+        deletedIds.delete(newId);
+        expenses.unshift({
+          id: newId, concepto, importe, fecha, quien, categoria, notas,
+          receiptImage: currentReceiptImageBase64,
+          updatedAt: now
+        });
         showToast(`Guardado ${formatCurrency(importe)}`, 'success');
       }
 
       saveData();
+
+      // Auto-switch month & ensure activeUser includes quien so it's immediately visible
       selectedMonth = fecha.slice(0, 7);
       document.getElementById('searchInput').value = '';
       document.getElementById('categoryFilter').value = 'ALL';
@@ -1296,10 +1436,12 @@
         document.getElementById('userSelector').value = quien;
       }
 
-      initMonthPicker();
-      renderExpenses();
       closeModal('addModal');
-      if (googleScriptUrl) syncWithGoogleSheets(false);
+      refreshAllUI();
+
+      if (googleScriptUrl) {
+        syncWithGoogleSheets(false);
+      }
     }
 
     function editExpense(id) {
@@ -1307,7 +1449,7 @@
       if (exp) openModal('addModal', exp);
     }
 
-    // --- OCR Receipt Scanner (Tesseract.js Spanish) ---
+    // --- Camera Capture & Real OCR (Tesseract.js Spanish) ---
     function triggerReceiptScan() {
       const cam = document.getElementById('cameraInput');
       cam.value = '';
@@ -1337,7 +1479,7 @@
                   const p = Math.max(15, Math.round(m.progress * 100));
                   pctEl.textContent = `${p}%`;
                   bar.style.width = `${p}%`;
-                  msg.textContent = 'Extrayendo importe y fecha...';
+                  msg.textContent = 'Extrayendo importe, fecha y comercio...';
                 }
               }
             });
@@ -1400,7 +1542,9 @@
       const dmy = text.match(/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](20\d{2}|\d{2})\b/);
       if (dmy) {
         const y = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
-        if (+dmy[2] >= 1 && +dmy[2] <= 12 && +dmy[1] >= 1 && +dmy[1] <= 31) fecha = `${y}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+        if (+dmy[2] >= 1 && +dmy[2] <= 12 && +dmy[1] >= 1 && +dmy[1] <= 31) {
+          fecha = `${y}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+        }
       }
 
       const totals = [], all = [];
@@ -1418,7 +1562,7 @@
     }
 
     function removeAttachedReceipt() {
-      currentReceiptImageBase64 = null;
+      currentReceiptImageBase64 = '';
       document.getElementById('receiptPreviewBox').classList.add('hidden');
     }
 
@@ -1426,6 +1570,7 @@
     function openModal(id, editItem = null, prefill = null) {
       const m = document.getElementById(id);
       if (!m) return;
+
       if (id === 'addModal') {
         document.getElementById('expenseForm').reset();
         currentReceiptImageBase64 = null;
@@ -1477,8 +1622,11 @@
         populateBudgetsModal();
       } else if (id === 'cloudModal') {
         document.getElementById('googleScriptUrlInput').value = googleScriptUrl;
-        document.getElementById('cloudConnectionDetails').textContent = googleScriptUrl ? 'Conectado a Google Sheets.' : 'Modo local (sin sincronización en la nube).';
+        document.getElementById('cloudConnectionDetails').textContent = googleScriptUrl
+          ? 'Conectado a Google Sheets.'
+          : 'Modo local (sin sincronización en la nube).';
       }
+
       m.classList.remove('hidden');
     }
 
@@ -1501,21 +1649,38 @@
       openModal('imageViewerModal');
     }
 
-    // --- Excel Export (SheetJS) ---
+    // --- Real Excel Export (SheetJS) ---
     function exportToExcel() {
-      const target = expenses.filter(e => selectedMonth === 'ALL' || getYearMonthFromDate(e.fecha) === selectedMonth);
-      if (!target.length) { showToast('No hay gastos para exportar', 'info'); return; }
+      const target = getFilteredExpenses();
+      if (!target.length) {
+        showToast('No hay gastos en esta vista para exportar', 'info');
+        return;
+      }
       const rows = target.map((e, i) => ({
-        'Nº': i + 1, 'Fecha': normalizeDateString(e.fecha), 'Concepto': e.concepto,
-        'Importe (€)': Number(e.importe) || 0, 'Quién': e.quien, 'Categoría': e.categoria,
-        'Foto': e.receiptImage ? 'SÍ' : 'NO', 'Notas': e.notas || ''
+        'Nº': i + 1,
+        'Fecha': normalizeDateString(e.fecha),
+        'Concepto': e.concepto,
+        'Importe (€)': Number(e.importe) || 0,
+        'Quién': e.quien,
+        'Categoría': e.categoria,
+        'Foto': e.receiptImage ? 'SÍ' : 'NO',
+        'Notas': e.notas || ''
       }));
       const total = target.reduce((s, e) => s + (Number(e.importe) || 0), 0);
-      rows.push({ 'Nº': '', 'Fecha': '', 'Concepto': 'TOTAL', 'Importe (€)': Math.round(total * 100) / 100, 'Quién': '', 'Categoría': '', 'Foto': '', 'Notas': '' });
+      rows.push({
+        'Nº': '', 'Fecha': '', 'Concepto': 'TOTAL',
+        'Importe (€)': Math.round(total * 100) / 100,
+        'Quién': '', 'Categoría': '', 'Foto': '', 'Notas': ''
+      });
       const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 12 }, { wch: 30 }, { wch: 13 },
+        { wch: 12 }, { wch: 16 }, { wch: 8 }, { wch: 28 }
+      ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, selectedMonth === 'ALL' ? 'Historico' : selectedMonth);
-      XLSX.writeFile(wb, `GastoScan_${selectedMonth === 'ALL' ? 'Historico' : selectedMonth}.xlsx`);
+      const userTag = activeUser === 'ALL' ? 'Todos' : activeUser;
+      XLSX.writeFile(wb, `GastoScan_${selectedMonth === 'ALL' ? 'Historico' : selectedMonth}_${userTag}.xlsx`);
       showToast('Excel descargado', 'success');
     }
 
@@ -1523,9 +1688,16 @@
     function updateCloudStatusUI() {
       const txt = document.getElementById('cloudStatusText');
       const icon = document.getElementById('cloudIcon');
-      if (!googleScriptUrl) { txt.textContent = 'Local'; icon.className = 'fa-solid fa-cloud text-[9px] text-slate-400'; }
-      else if (isSyncing) { txt.textContent = 'Sincronizando...'; icon.className = 'fa-solid fa-arrows-rotate text-[9px] text-amber-500 animate-spin'; }
-      else { txt.textContent = 'En la nube'; icon.className = 'fa-solid fa-cloud-check text-[9px] text-emerald-500'; }
+      if (!googleScriptUrl) {
+        txt.textContent = 'Local';
+        icon.className = 'fa-solid fa-cloud text-[9px] text-slate-400';
+      } else if (isSyncing) {
+        txt.textContent = 'Sincronizando...';
+        icon.className = 'fa-solid fa-arrows-rotate text-[9px] text-amber-500 animate-spin';
+      } else {
+        txt.textContent = 'En la nube';
+        icon.className = 'fa-solid fa-cloud-check text-[9px] text-emerald-500';
+      }
     }
 
     function saveGoogleScriptUrl() {
@@ -1538,7 +1710,10 @@
     }
 
     function syncWithGoogleSheets(manual = false) {
-      if (!googleScriptUrl) { if (manual) openModal('cloudModal'); return; }
+      if (!googleScriptUrl) {
+        if (manual) openModal('cloudModal');
+        return;
+      }
       isSyncing = true;
       updateCloudStatusUI();
       document.getElementById('syncBtnIcon')?.classList.add('animate-spin');
@@ -1546,7 +1721,12 @@
       fetch(googleScriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'sync', version: APP_VERSION, expenses, deletedIds })
+        body: JSON.stringify({
+          action: 'sync',
+          version: APP_VERSION,
+          expenses,
+          deletedIds: Array.from(deletedIds)
+        })
       })
       .then(r => r.json())
       .then(data => {
@@ -1556,20 +1736,20 @@
         if (data?.success && Array.isArray(data.expenses)) {
           const localMap = Object.fromEntries(expenses.map(e => [String(e.id), e]));
           expenses = data.expenses
-            .filter(item => !deletedIds.includes(String(item.id)))
+            .filter(item => item && !deletedIds.has(String(item.id)))
             .map(item => {
-              const loc = localMap[String(item.id)];
+              const idStr = String(item.id);
+              const loc = localMap[idStr];
               return {
                 ...item,
-                id: String(item.id),
+                id: idStr,
                 fecha: loc ? normalizeDateString(loc.fecha) : normalizeDateString(item.fecha),
                 importe: parseFlexibleAmount(item.importe) || 0,
-                updatedAt: item.updatedAt || Date.now()
+                updatedAt: Number(item.updatedAt) || Date.now()
               };
             });
           saveData();
-          initMonthPicker();
-          renderExpenses();
+          refreshAllUI();
           if (manual) showToast('Sincronizado con Google Sheets', 'success');
         }
       })
@@ -1587,7 +1767,12 @@
     }
 
     function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
     function showToast(msg, type = 'info') {
@@ -1597,7 +1782,10 @@
       t.textContent = msg;
       document.body.appendChild(t);
       requestAnimationFrame(() => t.classList.remove('opacity-0', '-translate-y-2'));
-      setTimeout(() => { t.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => t.remove(), 220); }, 2400);
+      setTimeout(() => {
+        t.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => t.remove(), 220);
+      }, 2400);
     }
   </script>
 </body>
