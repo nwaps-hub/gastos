@@ -14,6 +14,9 @@
   <!-- SheetJS for real Excel (.xlsx) export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+  <!-- Tesseract.js for real Optical Character Recognition (OCR) on receipt photos -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <!-- Google Font Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,19 +42,16 @@
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    /* Mobile-first touch & safe area adjustments */
     body {
       -webkit-tap-highlight-color: transparent;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       overscroll-behavior-y: none;
     }
-    
-    /* Clean custom scrollbars */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -59,8 +59,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
-    /* Modal Backdrop */
     .modal-backdrop {
       background-color: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(4px);
@@ -79,15 +77,14 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-bold tracking-tight text-slate-900 leading-none">GastoScan</h1>
-            <button onclick="openModal('deviceInfoModal')" title="Ver asignación de dispositivo" class="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full transition truncate">
+            <button type="button" onclick="openModal('deviceInfoModal')" title="Ver asignación de dispositivo" class="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full transition truncate">
               <i id="deviceIcon" class="fa-solid fa-mobile-screen"></i>
               <span id="deviceDetectedLabel" class="truncate">Detectando...</span>
             </button>
           </div>
           <div class="flex items-center gap-2 mt-0.5">
-            <p class="text-[11px] text-slate-400 truncate" id="headerSubtitle">Cargando perfil...</p>
-            <!-- Cloud Status Badge -->
-            <button onclick="openModal('cloudModal')" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" id="cloudStatusBadge" title="Estado de la nube de Google Sheets">
+            <p class="text-[11px] text-slate-500 font-medium truncate" id="headerSubtitle">Cargando perfil...</p>
+            <button type="button" onclick="openModal('cloudModal')" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" id="cloudStatusBadge" title="Estado de la nube de Google Sheets">
               <i class="fa-solid fa-cloud text-[9px] text-slate-400" id="cloudIcon"></i>
               <span id="cloudStatusText">Local</span>
             </button>
@@ -97,32 +94,31 @@
 
       <!-- User Selector & Actions -->
       <div class="flex items-center space-x-1.5 flex-shrink-0">
-        <!-- Prominent User Switcher Dropdown -->
         <div class="relative">
           <select id="userSelector" onchange="changeActiveUser(this.value)" class="text-xs font-bold pl-2.5 pr-7 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer">
-            <option value="David">👨 David (Este tel)</option>
-            <option value="Marta">👩 Marta (Apple)</option>
-            <option value="Marco">👦 Marco (A36)</option>
-            <option value="Jaime">🧒 Jaime (Xiaomi)</option>
-            <option value="Dolores">👵 Dolores (Otros)</option>
-            <option value="ALL">👥 Ver Todos</option>
+            <option value="David">👨 David</option>
+            <option value="Marta">👩 Marta</option>
+            <option value="Marco">👦 Marco</option>
+            <option value="Jaime">🧒 Jaime</option>
+            <option value="Dolores">👵 Dolores</option>
+            <option value="ALL">👥 Todos</option>
           </select>
           <i class="fa-solid fa-chevron-down absolute right-2.5 top-2.5 text-[10px] text-slate-400 pointer-events-none"></i>
         </div>
 
         <!-- Sync Button -->
-        <button onclick="syncWithGoogleSheets(true)" title="Sincronizar ahora" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+        <button type="button" onclick="syncWithGoogleSheets(true)" title="Sincronizar ahora" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
           <i id="syncBtnIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
         </button>
 
         <!-- Excel Export Button -->
-        <button id="btnExportExcel" onclick="exportToExcel()" title="Exportar a Excel" class="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 rounded-xl transition shadow-sm">
+        <button type="button" id="btnExportExcel" onclick="exportToExcel()" title="Exportar a Excel" class="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 rounded-xl transition shadow-sm">
           <i class="fa-solid fa-file-excel mr-1.5 text-sm text-emerald-600"></i>
           <span>Excel</span>
         </button>
 
         <!-- New Expense Action -->
-        <button onclick="openModal('addModal')" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white hover:bg-slate-800 active:scale-90 transition">
+        <button type="button" onclick="openModal('addModal')" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white hover:bg-slate-800 active:scale-90 transition">
           <i class="fa-solid fa-plus text-xs"></i>
         </button>
       </div>
@@ -134,24 +130,24 @@
     <!-- Month Switcher & Selector Ribbon -->
     <div class="bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
       <div class="flex items-center space-x-1">
-        <button onclick="navigateMonth(-1)" title="Mes anterior" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
+        <button type="button" onclick="navigateMonth(-1)" title="Mes anterior" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <button onclick="navigateMonth(1)" title="Mes siguiente" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
+        <button type="button" onclick="navigateMonth(1)" title="Mes siguiente" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
 
       <div class="flex-1 flex items-center justify-center gap-2 min-w-0">
         <i class="fa-regular fa-calendar-days text-emerald-600 text-sm flex-shrink-0"></i>
-        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" class="text-xs sm:text-sm font-bold bg-transparent text-slate-800 border-none focus:outline-none cursor-pointer truncate text-center">
-          <!-- Filled dynamically with available months -->
+        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" class="text-xs sm:text-sm font-bold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate">
+          <!-- Rellenado dinámicamente -->
         </select>
       </div>
 
       <div class="flex items-center space-x-1.5 flex-shrink-0">
-        <button onclick="goToCurrentMonth()" class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-xs">
-          Hoy
+        <button type="button" onclick="goToCurrentMonth()" class="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+          Mes actual
         </button>
       </div>
     </div>
@@ -161,15 +157,15 @@
       <!-- Total Month Card -->
       <div class="col-span-2 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-4 rounded-3xl shadow-lg relative overflow-hidden">
         <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl"></div>
-        <div class="flex justify-between items-start">
-          <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider" id="totalCardLabel">Gasto del Mes</span>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-200" id="receiptCount">0 recibos</span>
+        <div class="flex justify-between items-start gap-2">
+          <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider truncate" id="totalCardLabel">Gasto del Mes</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-200 whitespace-nowrap" id="receiptCount">0 recibos</span>
         </div>
         <div class="mt-3">
           <span class="text-3xl sm:text-4xl font-extrabold tracking-tight" id="totalExpenseAmount">0,00 €</span>
         </div>
         <div class="mt-3 flex items-center justify-between text-xs text-slate-300 border-t border-white/10 pt-2.5">
-          <span id="historicalLabel">Acumulado Histórico</span>
+          <span id="historicalLabel">Total Mes (Todos)</span>
           <span id="historicalTotal" class="font-semibold text-emerald-400">0,00 €</span>
         </div>
       </div>
@@ -189,14 +185,14 @@
       </div>
 
       <!-- Quick Action / Camera Scan Button -->
-      <div onclick="triggerReceiptScan()" class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 active:scale-98 transition p-3.5 rounded-2xl shadow-sm text-white flex flex-col justify-between group">
+      <div onclick="triggerReceiptScan()" class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition p-3.5 rounded-2xl shadow-sm text-white flex flex-col justify-between group">
         <div class="flex justify-between items-center">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">OCR Rápido</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Escáner OCR</span>
           <i class="fa-solid fa-camera text-base group-hover:scale-110 transition-transform"></i>
         </div>
         <div>
           <p class="text-sm font-bold leading-tight">Escanear Ticket</p>
-          <p class="text-[10px] text-emerald-100">Foto con la cámara</p>
+          <p class="text-[10px] text-emerald-100">Lee importe y fecha</p>
         </div>
       </div>
     </div>
@@ -206,13 +202,21 @@
     <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleReceiptFile(event)">
 
     <!-- Scanning status banner -->
-    <div id="ocrStatusCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center space-x-3 transition-all animate-pulse">
-      <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center animate-spin">
-        <i class="fa-solid fa-circle-notch"></i>
+    <div id="ocrStatusCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 transition-all">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center animate-spin flex-shrink-0">
+          <i class="fa-solid fa-circle-notch"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-center">
+            <h4 class="text-xs font-bold text-emerald-950">Analizando imagen del ticket con OCR...</h4>
+            <span id="ocrProgressPct" class="text-xs font-extrabold text-emerald-700">0%</span>
+          </div>
+          <p class="text-[11px] text-emerald-700 truncate" id="ocrStatusMsg">Preparando lector óptico...</p>
+        </div>
       </div>
-      <div class="flex-1">
-        <h4 class="text-xs font-bold text-emerald-900">Leyendo ticket con OCR...</h4>
-        <p class="text-[11px] text-emerald-700" id="ocrStatusMsg">Extrayendo total, fecha y comercio...</p>
+      <div class="w-full bg-emerald-200/70 h-1.5 rounded-full overflow-hidden">
+        <div id="ocrProgressBar" class="bg-emerald-600 h-full transition-all duration-200" style="width: 5%"></div>
       </div>
     </div>
 
@@ -221,16 +225,16 @@
       <div class="flex flex-col sm:flex-row gap-2">
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-          <input type="text" id="searchInput" oninput="renderExpenses()" placeholder="Buscar por concepto, pagador o nota..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <input type="text" id="searchInput" oninput="renderExpenses()" placeholder="Buscar por concepto, comercio o nota..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
         </div>
         <div class="flex gap-2">
-          <select id="personFilter" onchange="renderExpenses()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <select id="personFilter" onchange="onPersonFilterChange(this.value)" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="ALL">Quién: Todos</option>
-            <option value="David">David</option>
-            <option value="Marta">Marta</option>
-            <option value="Marco">Marco</option>
-            <option value="Jaime">Jaime</option>
-            <option value="Dolores">Dolores</option>
+            <option value="David">Quién: David</option>
+            <option value="Marta">Quién: Marta</option>
+            <option value="Marco">Quién: Marco</option>
+            <option value="Jaime">Quién: Jaime</option>
+            <option value="Dolores">Quién: Dolores</option>
           </select>
           <select id="categoryFilter" onchange="renderExpenses()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="ALL">Categoría: Todas</option>
@@ -247,12 +251,14 @@
 
     <!-- Expenses Container -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <span>Gastos Registrados</span>
-          <span id="filteredBadge" class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">0</span>
-        </h2>
-        <span class="text-[11px] text-slate-400">Pulsa para ver detalles</span>
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-slate-900">Gastos Registrados</h2>
+          <span id="filteredBadge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <button type="button" id="showAllUsersBtn" onclick="changeActiveUser('ALL')" class="hidden text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 underline">
+          Ver de todos los usuarios
+        </button>
       </div>
 
       <!-- Desktop Table -->
@@ -270,14 +276,12 @@
             </tr>
           </thead>
           <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-slate-700">
-            <!-- Dynamically injected -->
           </tbody>
         </table>
       </div>
 
       <!-- Mobile List View -->
       <div id="mobileListContainer" class="md:hidden divide-y divide-slate-100">
-        <!-- Dynamically injected -->
       </div>
 
       <!-- Empty State -->
@@ -285,11 +289,16 @@
         <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
           <i class="fa-solid fa-receipt"></i>
         </div>
-        <p class="text-sm font-semibold text-slate-700">No hay gastos en este mes</p>
-        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Saca una foto a un ticket o añade un gasto manualmente usando el botón inferior.</p>
-        <button onclick="openModal('addModal')" class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">
-          Añadir Gasto
-        </button>
+        <p class="text-sm font-semibold text-slate-700" id="emptyStateTitle">No hay gastos en este período</p>
+        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto" id="emptyStateDesc">Saca una foto a un ticket o añade un gasto manualmente usando el botón inferior.</p>
+        <div class="mt-4 flex items-center justify-center gap-2">
+          <button type="button" onclick="openModal('addModal')" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">
+            + Añadir Gasto
+          </button>
+          <button type="button" id="emptyResetFiltersBtn" onclick="resetFilters()" class="hidden px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200">
+            Quitar filtros
+          </button>
+        </div>
       </div>
     </div>
   </main>
@@ -297,21 +306,18 @@
   <!-- Bottom Mobile Action Bar -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 px-4 py-2.5 sm:px-6 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
     <div class="max-w-md mx-auto flex items-center justify-between">
-      <!-- Direct Photo Button -->
-      <button onclick="triggerReceiptScan()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
+      <button type="button" onclick="triggerReceiptScan()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
         <i class="fa-solid fa-camera text-lg"></i>
         <span class="text-[10px] font-medium mt-1">Foto Ticket</span>
       </button>
 
-      <!-- Central Floating Add Button -->
       <div class="flex-1 flex justify-center -mt-6">
-        <button onclick="openModal('addModal')" class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/40 active:scale-95 transition transform hover:-translate-y-0.5">
+        <button type="button" onclick="openModal('addModal')" class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/40 active:scale-95 transition transform hover:-translate-y-0.5">
           <i class="fa-solid fa-plus text-xl"></i>
         </button>
       </div>
 
-      <!-- Export to Excel Button -->
-      <button onclick="exportToExcel()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
+      <button type="button" onclick="exportToExcel()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
         <i class="fa-solid fa-file-excel text-lg text-emerald-600"></i>
         <span class="text-[10px] font-medium mt-1">Excel Mes</span>
       </button>
@@ -320,7 +326,7 @@
 
   <!-- Add/Edit Expense Modal -->
   <div id="addModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom duration-200">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
       
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -330,78 +336,113 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-slate-900" id="modalTitle">Nuevo Gasto</h3>
-            <p class="text-[11px] text-slate-400">Rellena los datos o escanea un ticket</p>
+            <p class="text-[11px] text-slate-400">Admite decimales con coma o punto (ej: 12,50)</p>
           </div>
         </div>
-        <button onclick="closeModal('addModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+        <button type="button" onclick="closeModal('addModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
       <!-- Modal Body Form -->
-      <form id="expenseForm" onsubmit="handleFormSubmit(event)" class="p-5 overflow-y-auto space-y-4 text-xs">
+      <form id="expenseForm" onsubmit="handleFormSubmit(event)" novalidate class="p-5 overflow-y-auto space-y-4 text-xs">
         <input type="hidden" id="expenseId">
 
         <!-- Receipt Camera Action Bar inside Modal -->
-        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between">
-          <div class="flex items-center space-x-2.5">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
               <i class="fa-solid fa-receipt text-sm"></i>
             </div>
-            <div>
-              <p class="font-semibold text-emerald-950 text-xs">¿Tienes ticket en papel?</p>
-              <p class="text-[10px] text-emerald-700">Autocompleta importes y comercio</p>
+            <div class="min-w-0">
+              <p class="font-semibold text-emerald-950 text-xs truncate">Escanear recibo con cámara</p>
+              <p class="text-[10px] text-emerald-700 truncate">Extrae importe, fecha y comercio del ticket</p>
             </div>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 flex-shrink-0">
             <button type="button" onclick="triggerReceiptScan()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-[11px] shadow-sm flex items-center gap-1">
-              <i class="fa-solid fa-camera"></i> Foto
+              <i class="fa-solid fa-camera"></i> Cámara
             </button>
-            <button type="button" onclick="document.getElementById('galleryInput').click()" class="px-2.5 py-1.5 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 font-medium rounded-xl text-[11px] flex items-center gap-1">
-              <i class="fa-solid fa-image"></i>
+            <button type="button" onclick="document.getElementById('galleryInput').click()" title="Subir de galería" class="px-2.5 py-1.5 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 font-medium rounded-xl text-[11px] flex items-center gap-1">
+              <i class="fa-solid fa-image"></i> Galería
             </button>
           </div>
         </div>
 
         <!-- Receipt Thumbnail preview -->
-        <div id="receiptPreviewBox" class="hidden relative bg-slate-100 rounded-2xl p-2 border border-slate-200">
+        <div id="receiptPreviewBox" class="hidden relative bg-slate-100 rounded-2xl p-2.5 border border-slate-200 space-y-2">
           <div class="flex items-center space-x-3">
-            <img id="receiptPreviewImg" src="" alt="Ticket preview" class="w-12 h-12 object-cover rounded-xl border border-slate-300">
-            <div class="flex-1 truncate">
-              <p class="font-semibold text-slate-800 text-[11px] truncate">Ticket adjuntado</p>
-              <p class="text-[10px] text-emerald-600 font-medium">✓ Datos extraídos correctamente</p>
+            <img id="receiptPreviewImg" src="" alt="Ticket preview" class="w-14 h-14 object-cover rounded-xl border border-slate-300 bg-white">
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-slate-800 text-[11px] truncate">Foto del ticket adjuntada</p>
+              <p id="ocrSummaryBadge" class="text-[10px] text-emerald-700 font-medium">✓ Revisa los datos leídos abajo</p>
             </div>
             <button type="button" onclick="removeAttachedReceipt()" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
+          <div id="ocrRawTextContainer" class="hidden bg-white rounded-xl p-2 border border-slate-200 text-[10px] text-slate-500 max-h-20 overflow-y-auto font-mono"></div>
         </div>
 
         <!-- Importe & Fecha -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Importe Total (€) *</label>
+            <label class="block font-semibold text-slate-700 mb-1" for="formImporte">Importe Total (€) *</label>
             <div class="relative">
-              <input type="number" step="0.01" min="0" id="formImporte" required placeholder="0.00" class="w-full pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-900 text-sm">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="formImporte"
+                required
+                placeholder="0,00"
+                autocomplete="off"
+                class="w-full pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-900 text-sm"
+              >
               <span class="absolute right-3 top-2.5 font-bold text-slate-400">€</span>
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Fecha *</label>
-            <input type="date" id="formFecha" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-medium">
+            <label class="block font-semibold text-slate-700 mb-1">Fecha del Gasto *</label>
+            <input type="hidden" id="formFecha">
+            <div class="grid grid-cols-3 gap-1">
+              <select id="formDia" onchange="syncDateSelectsToHidden()" class="px-1.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
+              </select>
+              <select id="formMes" onchange="syncDateSelectsToHidden()" class="px-1.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
+                <option value="01">Ene</option>
+                <option value="02">Feb</option>
+                <option value="03">Mar</option>
+                <option value="04">Abr</option>
+                <option value="05">May</option>
+                <option value="06">Jun</option>
+                <option value="07">Jul</option>
+                <option value="08">Ago</option>
+                <option value="09">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dic</option>
+              </select>
+              <select id="formAnio" onchange="syncDateSelectsToHidden()" class="px-1 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
+              </select>
+            </div>
           </div>
         </div>
 
         <!-- Concepto -->
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Concepto o Establecimiento *</label>
-          <input type="text" id="formConcepto" required placeholder="Ej. Mercadona, Gasolinera, Restaurante..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-medium">
+          <label class="block font-semibold text-slate-700 mb-1" for="formConcepto">Concepto o Establecimiento *</label>
+          <input
+            type="text"
+            id="formConcepto"
+            required
+            placeholder="Ej. Mercadona, Gasolinera, Restaurante..."
+            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-medium"
+          >
         </div>
 
         <!-- Quién y Categoría -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">¿Quién pagó? *</label>
+            <label class="block font-semibold text-slate-700 mb-1" for="formQuien">¿Quién pagó? *</label>
             <select id="formQuien" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
               <option value="David">👨 David</option>
               <option value="Marta">👩 Marta</option>
@@ -411,21 +452,21 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Categoría</label>
+            <label class="block font-semibold text-slate-700 mb-1" for="formCategoria">Categoría</label>
             <select id="formCategoria" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800">
               <option value="Comida / Super">Comida / Super</option>
               <option value="Transporte">Transporte</option>
               <option value="Alojamiento">Alojamiento</option>
               <option value="Ocio">Ocio</option>
               <option value="Suministros">Suministros</option>
-              <option value="Otros" selected>Otros</option>
+              <option value="Otros">Otros</option>
             </select>
           </div>
         </div>
 
         <!-- Notas opcionales -->
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Notas adicionales (opcional)</label>
+          <label class="block font-semibold text-slate-700 mb-1" for="formNotas">Notas adicionales (opcional)</label>
           <textarea id="formNotas" rows="2" placeholder="Detalles, desglose de productos..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-normal"></textarea>
         </div>
 
@@ -434,11 +475,32 @@
           <button type="button" onclick="closeModal('addModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition">
             Cancelar
           </button>
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 active:scale-98 transition flex items-center justify-center gap-1">
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-1">
             <i class="fa-solid fa-check"></i> Guardar Gasto
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">¿Eliminar este gasto?</h3>
+        <p class="text-xs text-slate-500 mt-1" id="deleteConfirmDesc">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmDeleteExpense()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">
+          Sí, eliminar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -455,7 +517,7 @@
             <p class="text-[11px] text-slate-400">Reglas automáticas de inicio</p>
           </div>
         </div>
-        <button onclick="closeModal('deviceInfoModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+        <button type="button" onclick="closeModal('deviceInfoModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
@@ -463,7 +525,7 @@
       <div class="space-y-2 text-xs">
         <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
           <p class="font-bold text-slate-700">Dispositivo actual detectado:</p>
-          <p class="text-slate-900 font-mono text-[11px] mt-0.5" id="debugDeviceName">Analizando...</p>
+          <p class="text-slate-900 font-mono text-[11px] mt-0.5 break-all" id="debugDeviceName">Analizando...</p>
           <p class="text-[10px] text-emerald-600 font-semibold mt-1" id="debugDeviceMatch">Asignado a: ...</p>
         </div>
 
@@ -471,7 +533,7 @@
           <p class="font-bold text-slate-800">Reglas configuradas:</p>
           <div class="flex items-center justify-between py-1 border-b border-slate-100">
             <span>📱 <b>David:</b></span>
-            <span class="text-slate-500">Este teléfono fijo</span>
+            <span class="text-slate-500">Este teléfono fijado</span>
           </div>
           <div class="flex items-center justify-between py-1 border-b border-slate-100">
             <span>🍏 <b>Marta:</b></span>
@@ -491,13 +553,13 @@
           </div>
         </div>
 
-        <button onclick="markCurrentDeviceAsDavid()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2">
+        <button type="button" onclick="markCurrentDeviceAsDavid()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2">
           <i class="fa-solid fa-fingerprint"></i>
           <span>Fijar este móvil como el de David</span>
         </button>
       </div>
 
-      <button onclick="closeModal('deviceInfoModal')" class="w-full py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">
+      <button type="button" onclick="closeModal('deviceInfoModal')" class="w-full py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">
         Cerrar
       </button>
     </div>
@@ -516,18 +578,18 @@
             <p class="text-[11px] text-slate-400">Sincronización para los 5 teléfonos</p>
           </div>
         </div>
-        <button onclick="closeModal('cloudModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+        <button type="button" onclick="closeModal('cloudModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
 
       <div class="space-y-3 text-xs">
         <p class="text-slate-600">
-          Pega aquí la <b>URL de la aplicación web</b> de Google Apps Script (obtenida en el Paso 2 de la guía) para que todos los dispositivos compartan la misma hoja en tiempo real:
+          Pega aquí la <b>URL de la aplicación web</b> de Google Apps Script (terminada en <code>/exec</code>) para sincronizar todos los teléfonos:
         </p>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">URL de Google Apps Script (/exec)</label>
+          <label class="block font-semibold text-slate-700 mb-1" for="googleScriptUrlInput">URL de Google Apps Script (/exec)</label>
           <input type="url" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
@@ -537,7 +599,7 @@
         </div>
 
         <div class="flex gap-2 pt-1">
-          <button onclick="saveGoogleScriptUrl()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-1.5">
+          <button type="button" onclick="saveGoogleScriptUrl()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-save"></i> Guardar y Sincronizar
           </button>
         </div>
@@ -549,8 +611,8 @@
   <div id="imageViewerModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
       <div class="p-3 bg-slate-900 text-white flex justify-between items-center">
-        <span class="text-xs font-bold" id="viewerTitle">Foto del Ticket</span>
-        <button onclick="closeModal('imageViewerModal')" class="text-white hover:text-slate-300 text-lg px-2">
+        <span class="text-xs font-bold truncate pr-2" id="viewerTitle">Foto del Ticket</span>
+        <button type="button" onclick="closeModal('imageViewerModal')" class="text-white hover:text-slate-300 text-lg px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -558,7 +620,7 @@
         <img id="viewerImage" src="" alt="Ticket Completo" class="max-h-[65vh] w-auto rounded-xl object-contain shadow-sm">
       </div>
       <div class="p-3 text-center bg-white border-t border-slate-100">
-        <button onclick="closeModal('imageViewerModal')" class="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
+        <button type="button" onclick="closeModal('imageViewerModal')" class="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
           Cerrar
         </button>
       </div>
@@ -566,7 +628,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'gastoscan_data_v2';
+    const STORAGE_KEY = 'gastoscan_data_v3';
+    const LEGACY_KEYS = ['gastoscan_data_v2', 'gastoscan_data_v1'];
     const ACTIVE_USER_KEY = 'gastoscan_active_user';
     const THIS_PHONE_IS_DAVID_KEY = 'gastoscan_device_is_david';
     const GOOGLE_SCRIPT_URL_KEY = 'gastoscan_google_script_url';
@@ -574,17 +637,169 @@
 
     let expenses = [];
     let activeUser = 'David';
-    let selectedMonth = ''; // Format: "YYYY-MM" or "ALL"
+    let selectedMonth = '';
     let currentReceiptImageBase64 = null;
-    let detectedDeviceSummary = { user: 'Dolores', label: 'Dispositivo general', icon: 'fa-mobile-screen' };
+    let pendingDeleteId = null;
+    let detectedDeviceSummary = { user: 'Dolores', label: 'Dispositivo general', icon: 'fa-mobile-screen', details: '' };
     let googleScriptUrl = localStorage.getItem(GOOGLE_SCRIPT_URL_KEY) || '';
     let isSyncing = false;
 
-    // Default sample expenses
+    const MONTH_NAMES_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function getLocalTodayStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getLocalCurrentYearMonth() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function parseFlexibleAmount(rawVal) {
+      if (typeof rawVal === 'number') return rawVal;
+      if (!rawVal) return NaN;
+      let str = String(rawVal).trim().replace(/[€$\s]/g, '');
+      if (!str) return NaN;
+
+      const hasComma = str.includes(',');
+      const hasDot = str.includes('.');
+
+      if (hasComma && hasDot) {
+        if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+          str = str.replace(/\./g, '').replace(',', '.');
+        } else {
+          str = str.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        str = str.replace(',', '.');
+      }
+
+      const parsed = parseFloat(str);
+      return isNaN(parsed) ? NaN : Math.round(parsed * 100) / 100;
+    }
+
+    function normalizeDateString(rawDate) {
+      if (!rawDate) return getLocalTodayStr();
+
+      if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
+        return `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-${String(rawDate.getDate()).padStart(2, '0')}`;
+      }
+
+      const str = String(rawDate).trim();
+      if (!str) return getLocalTodayStr();
+
+      if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+      }
+
+      const ymdMatch = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+      if (ymdMatch) {
+        const yyyy = ymdMatch[1];
+        const mm = String(Math.min(12, Math.max(1, parseInt(ymdMatch[2], 10)))).padStart(2, '0');
+        const dd = String(Math.min(31, Math.max(1, parseInt(ymdMatch[3], 10)))).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      const dmyMatch = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+      if (dmyMatch) {
+        const dd = String(Math.min(31, Math.max(1, parseInt(dmyMatch[1], 10)))).padStart(2, '0');
+        const mm = String(Math.min(12, Math.max(1, parseInt(dmyMatch[2], 10)))).padStart(2, '0');
+        let yyyy = String(dmyMatch[3]);
+        if (yyyy.length === 2) yyyy = '20' + yyyy;
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      const parsedFallback = new Date(str);
+      if (!isNaN(parsedFallback.getTime())) {
+        return `${parsedFallback.getFullYear()}-${String(parsedFallback.getMonth() + 1).padStart(2, '0')}-${String(parsedFallback.getDate()).padStart(2, '0')}`;
+      }
+
+      return getLocalTodayStr();
+    }
+
+    function getYearMonthFromDate(rawDate) {
+      return normalizeDateString(rawDate).slice(0, 7);
+    }
+
+    function initDateSelectsUI() {
+      const diaSel = document.getElementById('formDia');
+      const anioSel = document.getElementById('formAnio');
+      if (!diaSel || !anioSel) return;
+
+      diaSel.innerHTML = '';
+      for (let d = 1; d <= 31; d++) {
+        const val = String(d).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        diaSel.appendChild(opt);
+      }
+
+      const currentYear = new Date().getFullYear();
+      anioSel.innerHTML = '';
+      for (let y = currentYear - 2; y <= currentYear + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        anioSel.appendChild(opt);
+      }
+    }
+
+    function setDateSelectsFromISO(isoDateStr) {
+      initDateSelectsUI();
+      const norm = normalizeDateString(isoDateStr);
+      const parts = norm.split('-');
+      const yyyy = parts[0];
+      const mm = parts[1];
+      const dd = parts[2];
+
+      const diaSel = document.getElementById('formDia');
+      const mesSel = document.getElementById('formMes');
+      const anioSel = document.getElementById('formAnio');
+
+      if (anioSel) {
+        if (![...anioSel.options].some(o => o.value === yyyy)) {
+          const opt = document.createElement('option');
+          opt.value = yyyy;
+          opt.textContent = yyyy;
+          anioSel.appendChild(opt);
+        }
+        anioSel.value = yyyy;
+      }
+      if (mesSel) mesSel.value = mm;
+      if (diaSel) diaSel.value = dd;
+      document.getElementById('formFecha').value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function syncDateSelectsToHidden() {
+      const anio = document.getElementById('formAnio').value;
+      const mes = document.getElementById('formMes').value;
+      let dia = parseInt(document.getElementById('formDia').value, 10) || 1;
+
+      const maxDaysInMonth = new Date(parseInt(anio, 10), parseInt(mes, 10), 0).getDate();
+      if (dia > maxDaysInMonth) {
+        dia = maxDaysInMonth;
+        document.getElementById('formDia').value = String(dia).padStart(2, '0');
+      }
+
+      const ddStr = String(dia).padStart(2, '0');
+      document.getElementById('formFecha').value = `${anio}-${mes}-${ddStr}`;
+    }
+
     const sampleExpenses = [
       {
-        id: '1',
-        fecha: new Date().toISOString().split('T')[0],
+        id: '101',
+        fecha: getLocalTodayStr(),
         concepto: 'Supermercado Mercadona',
         importe: 42.85,
         quien: 'David',
@@ -593,8 +808,8 @@
         receiptImage: null
       },
       {
-        id: '2',
-        fecha: new Date().toISOString().split('T')[0],
+        id: '102',
+        fecha: getLocalTodayStr(),
         concepto: 'Gasolinera Repsol',
         importe: 60.10,
         quien: 'Marta',
@@ -603,33 +818,13 @@
         receiptImage: null
       },
       {
-        id: '3',
-        fecha: new Date(Date.now() - 86400000 * 2).toISOString().split('T')[0],
+        id: '103',
+        fecha: getLocalTodayStr(),
         concepto: 'Restaurante El Portón',
         importe: 78.50,
         quien: 'Marco',
         categoria: 'Ocio',
         notas: 'Almuerzo familiar',
-        receiptImage: null
-      },
-      {
-        id: '4',
-        fecha: new Date(Date.now() - 86400000 * 35).toISOString().split('T')[0], // Mes anterior
-        concepto: 'Material escolar y libros',
-        importe: 34.20,
-        quien: 'Jaime',
-        categoria: 'Otros',
-        notas: 'Cuadernos y estuche',
-        receiptImage: null
-      },
-      {
-        id: '5',
-        fecha: new Date(Date.now() - 86400000 * 36).toISOString().split('T')[0], // Mes anterior
-        concepto: 'Farmacia y botiquín',
-        importe: 22.40,
-        quien: 'Dolores',
-        categoria: 'Otros',
-        notas: 'Medicamentos varios',
         receiptImage: null
       }
     ];
@@ -642,18 +837,15 @@
       const screenHeight = window.screen ? window.screen.height : window.innerHeight;
       const minDimension = Math.min(screenWidth, screenHeight);
 
-      // David: Explicitly saved flag on this phone
-      const isDavidPhone = localStorage.getItem(THIS_PHONE_IS_DAVID_KEY) === 'true';
-      if (isDavidPhone) {
+      if (localStorage.getItem(THIS_PHONE_IS_DAVID_KEY) === 'true') {
         return {
           user: 'David',
           label: 'Móvil de David',
           icon: 'fa-mobile-screen',
-          details: 'Este teléfono fijado como David'
+          details: 'Teléfono fijado como David'
         };
       }
 
-      // Marta: Apple Mobile (iPhone / iPad / iPod / Safari Touch)
       const isAppleMobile = /iphone|ipad|ipod/.test(ua) || (platform.includes('mac') && navigator.maxTouchPoints > 1);
       if (isAppleMobile) {
         return {
@@ -664,7 +856,6 @@
         };
       }
 
-      // Marco: Samsung Galaxy A36
       const isSamsung = /samsung|sm-a|sec-/.test(ua);
       const isA36 = /sm-a366|a366|galaxy a36|sm-a36/.test(ua);
       if (isA36 || (isSamsung && ua.includes('a36'))) {
@@ -676,7 +867,6 @@
         };
       }
 
-      // Jaime: Tablet Xiaomi
       const isXiaomi = /xiaomi|redmi|poco|mi pad|m2105|22081212/.test(ua);
       const isTabletScreen = minDimension >= 600 && isTouch;
       if (isXiaomi || (isTabletScreen && /android/.test(ua))) {
@@ -688,51 +878,68 @@
         };
       }
 
-      // Dolores: Cualquier otro
       return {
         user: 'Dolores',
         label: 'Dolores (General)',
         icon: 'fa-laptop',
-        details: 'Dispositivo estándar (Dolores)'
+        details: 'Dispositivo estándar asignado a Dolores'
       };
     }
 
-    window.onload = function() {
-      // 1. Load expenses
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        try {
-          expenses = JSON.parse(stored);
-        } catch (e) {
-          expenses = sampleExpenses;
+    function loadStoredExpenses() {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_KEYS) {
+          const legacy = localStorage.getItem(key);
+          if (legacy) {
+            raw = legacy;
+            break;
+          }
         }
-      } else {
-        expenses = sampleExpenses;
-        saveExpenses();
       }
 
-      // 2. Set current month by default
-      const now = new Date();
-      selectedMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.map(item => ({
+              id: String(item.id || Date.now() + Math.random()),
+              fecha: normalizeDateString(item.fecha),
+              concepto: String(item.concepto || 'Gasto sin título'),
+              importe: parseFlexibleAmount(item.importe) || 0,
+              quien: TEAM_MEMBERS.includes(item.quien) ? item.quien : 'David',
+              categoria: String(item.categoria || 'Otros'),
+              notas: String(item.notas || ''),
+              receiptImage: item.receiptImage || null
+            }));
+          }
+        } catch (err) {
+          console.error('Error cargando gastos locales:', err);
+        }
+      }
 
-      // 3. Resolve active user from device detection or preference
+      return sampleExpenses;
+    }
+
+    window.onload = function() {
+      initDateSelectsUI();
+      expenses = loadStoredExpenses();
+      saveExpenses();
+
+      selectedMonth = getLocalCurrentYearMonth();
+
       detectedDeviceSummary = detectDeviceUser();
       const savedUser = localStorage.getItem(ACTIVE_USER_KEY);
       activeUser = savedUser || detectedDeviceSummary.user;
 
+      document.getElementById('userSelector').value = activeUser;
+      document.getElementById('personFilter').value = activeUser === 'ALL' ? 'ALL' : activeUser;
+
       updateDeviceIndicatorUI();
       updateCloudStatusUI();
-
-      // Set selectors
-      document.getElementById('userSelector').value = activeUser;
-      if (document.getElementById('personFilter')) {
-        document.getElementById('personFilter').value = activeUser === 'ALL' ? 'ALL' : activeUser;
-      }
-
       initMonthPicker();
       renderExpenses();
 
-      // Trigger background sync if URL is configured
       if (googleScriptUrl) {
         syncWithGoogleSheets(false);
       }
@@ -749,10 +956,10 @@
         label.textContent = detectedDeviceSummary.label;
         icon.className = `fa-solid ${detectedDeviceSummary.icon}`;
       }
-      if (debugName) debugName.textContent = navigator.userAgent.substring(0, 110) + '...';
+      if (debugName) debugName.textContent = navigator.userAgent;
       if (debugMatch) debugMatch.textContent = `Asignado por regla a: ${detectedDeviceSummary.user} (${detectedDeviceSummary.details})`;
       if (subtitle) {
-        subtitle.textContent = (activeUser === 'ALL') ? 'Viendo todos los gastos' : `Gastos de ${activeUser}`;
+        subtitle.textContent = (activeUser === 'ALL') ? 'Viendo gastos de TODOS' : `Viendo gastos de ${activeUser}`;
       }
     }
 
@@ -779,47 +986,77 @@
       renderExpenses();
     }
 
+    function onPersonFilterChange(val) {
+      activeUser = val;
+      localStorage.setItem(ACTIVE_USER_KEY, val);
+      document.getElementById('userSelector').value = val;
+      updateDeviceIndicatorUI();
+      renderExpenses();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'ALL';
+      changeActiveUser('ALL');
+    }
+
     function getMonthName(yearMonthStr) {
       if (!yearMonthStr || yearMonthStr === 'ALL') return 'Histórico Completo';
-      const parts = yearMonthStr.split('-');
-      if (parts.length !== 2) return yearMonthStr;
-      const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1);
-      const monthName = date.toLocaleString('es-ES', { month: 'long' });
-      return `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${parts[0]}`;
+      const parts = String(yearMonthStr).split('-');
+      if (parts.length < 2) return yearMonthStr;
+      const year = parseInt(parts[0], 10);
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      if (isNaN(year) || monthIdx < 0 || monthIdx > 11) return yearMonthStr;
+      return `${MONTH_NAMES_ES[monthIdx]} ${year}`;
     }
 
     function initMonthPicker() {
       const monthSelector = document.getElementById('monthSelector');
       if (!monthSelector) return;
 
-      // Extract unique months from expenses
       const monthSet = new Set();
-      const currentYearMonth = new Date().toISOString().slice(0, 7);
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentYearMonth = getLocalCurrentYearMonth();
+
+      for (let m = 1; m <= 12; m++) {
+        monthSet.add(`${currentYear}-${String(m).padStart(2, '0')}`);
+      }
       monthSet.add(currentYearMonth);
 
       expenses.forEach(e => {
-        if (e.fecha && e.fecha.length >= 7) {
-          monthSet.add(e.fecha.slice(0, 7));
+        const ym = getYearMonthFromDate(e.fecha);
+        if (/^\d{4}-\d{2}$/.test(ym)) {
+          monthSet.add(ym);
         }
       });
+
+      if (selectedMonth && selectedMonth !== 'ALL' && /^\d{4}-\d{2}$/.test(selectedMonth)) {
+        monthSet.add(selectedMonth);
+      }
 
       const sortedMonths = Array.from(monthSet).sort().reverse();
       monthSelector.innerHTML = '';
 
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = '📑 Todo el Histórico (Todos los meses)';
+      if (selectedMonth === 'ALL') allOpt.selected = true;
+      monthSelector.appendChild(allOpt);
+
       sortedMonths.forEach(ym => {
         const opt = document.createElement('option');
         opt.value = ym;
-        opt.textContent = getMonthName(ym);
+        const countInMonth = expenses.filter(e => getYearMonthFromDate(e.fecha) === ym).length;
+        opt.textContent = countInMonth > 0 ? `${getMonthName(ym)} (${countInMonth})` : getMonthName(ym);
         if (ym === selectedMonth) opt.selected = true;
         monthSelector.appendChild(opt);
       });
 
-      // Historical option
-      const allOpt = document.createElement('option');
-      allOpt.value = 'ALL';
-      allOpt.textContent = '📑 Ver Todos los Meses';
-      if (selectedMonth === 'ALL') allOpt.selected = true;
-      monthSelector.appendChild(allOpt);
+      if (!selectedMonth) {
+        selectedMonth = currentYearMonth;
+      }
+      monthSelector.value = selectedMonth;
     }
 
     function changeSelectedMonth(ym) {
@@ -828,78 +1065,97 @@
     }
 
     function goToCurrentMonth() {
-      const now = new Date();
-      selectedMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      selectedMonth = getLocalCurrentYearMonth();
       initMonthPicker();
       renderExpenses();
     }
 
     function navigateMonth(direction) {
       if (selectedMonth === 'ALL') {
-        goToCurrentMonth();
-        return;
+        selectedMonth = getLocalCurrentYearMonth();
+      } else {
+        const parts = selectedMonth.split('-');
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const date = new Date(year, month + direction, 15, 12, 0, 0);
+        selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       }
-      const parts = selectedMonth.split('-');
-      let year = parseInt(parts[0]);
-      let month = parseInt(parts[1]) - 1;
-
-      const date = new Date(year, month + direction, 1);
-      selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       initMonthPicker();
       renderExpenses();
     }
 
     function renderExpenses() {
-      const search = document.getElementById('searchInput').value.toLowerCase();
+      const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const personFilter = document.getElementById('personFilter').value;
       const categoryFilter = document.getElementById('categoryFilter').value;
 
-      // Filter by month, user, category and search term
       const filtered = expenses.filter(exp => {
-        const matchMonth = (selectedMonth === 'ALL') || (exp.fecha && exp.fecha.startsWith(selectedMonth));
+        const expYM = getYearMonthFromDate(exp.fecha);
+        const matchMonth = (selectedMonth === 'ALL') || (expYM === selectedMonth);
         const matchPerson = (personFilter === 'ALL') || (exp.quien === personFilter);
         const matchCat = (categoryFilter === 'ALL') || (exp.categoria === categoryFilter);
-        const matchSearch = exp.concepto.toLowerCase().includes(search) || 
-                            exp.quien.toLowerCase().includes(search) || 
-                            (exp.notas && exp.notas.toLowerCase().includes(search));
-        return matchMonth && matchPerson && matchCat;
+        const matchSearch = !search ||
+          (exp.concepto && exp.concepto.toLowerCase().includes(search)) ||
+          (exp.quien && exp.quien.toLowerCase().includes(search)) ||
+          (exp.notas && exp.notas.toLowerCase().includes(search));
+        return matchMonth && matchPerson && matchCat && matchSearch;
       });
 
-      // Current month total vs overall total
-      const totalOverall = expenses.reduce((sum, item) => sum + (Number(item.importe) || 0), 0);
-      const totalMonth = expenses
-        .filter(e => (selectedMonth === 'ALL') || (e.fecha && e.fecha.startsWith(selectedMonth)))
+      const monthAllUsersTotal = expenses
+        .filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth))
         .reduce((sum, item) => sum + (Number(item.importe) || 0), 0);
 
-      document.getElementById('totalCardLabel').textContent = (selectedMonth === 'ALL') ? 'Gasto Total Acumulado' : `Gasto en ${getMonthName(selectedMonth)}`;
-      document.getElementById('totalExpenseAmount').textContent = formatCurrency(totalMonth);
+      const visibleTotal = filtered.reduce((sum, item) => sum + (Number(item.importe) || 0), 0);
+
+      const monthTitle = (selectedMonth === 'ALL') ? 'Histórico' : getMonthName(selectedMonth);
+      const userTitle = (personFilter === 'ALL') ? 'Todos' : personFilter;
+
+      document.getElementById('totalCardLabel').textContent = `${monthTitle} • ${userTitle}`;
+      document.getElementById('totalExpenseAmount').textContent = formatCurrency(visibleTotal);
       document.getElementById('receiptCount').textContent = `${filtered.length} gasto${filtered.length === 1 ? '' : 's'}`;
-      document.getElementById('historicalTotal').textContent = formatCurrency(totalOverall);
+      document.getElementById('historicalLabel').textContent = (selectedMonth === 'ALL') ? 'Total Histórico (5 usuarios)' : `Total ${getMonthName(selectedMonth)} (5 usuarios)`;
+      document.getElementById('historicalTotal').textContent = formatCurrency(monthAllUsersTotal);
       document.getElementById('filteredBadge').textContent = `${filtered.length} visible${filtered.length === 1 ? '' : 's'}`;
 
-      // Update Spender Stats for selected month
+      const showAllUsersBtn = document.getElementById('showAllUsersBtn');
+      if (showAllUsersBtn) {
+        if (personFilter !== 'ALL') {
+          showAllUsersBtn.classList.remove('hidden');
+        } else {
+          showAllUsersBtn.classList.add('hidden');
+        }
+      }
+
       computeSpenderStats();
 
-      // Render Containers
       const desktopTableBody = document.getElementById('desktopTableBody');
       const mobileList = document.getElementById('mobileListContainer');
       const emptyState = document.getElementById('emptyState');
+      const emptyResetBtn = document.getElementById('emptyResetFiltersBtn');
 
       desktopTableBody.innerHTML = '';
       mobileList.innerHTML = '';
 
       if (filtered.length === 0) {
         emptyState.classList.remove('hidden');
+        const totalInMonthAnyFilter = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth)).length;
+        if (totalInMonthAnyFilter > 0 && (personFilter !== 'ALL' || categoryFilter !== 'ALL' || search)) {
+          document.getElementById('emptyStateTitle').textContent = `No hay gastos de ${personFilter !== 'ALL' ? personFilter : 'este filtro'} en ${monthTitle}`;
+          document.getElementById('emptyStateDesc').textContent = `Hay ${totalInMonthAnyFilter} gasto(s) de otros miembros en este período. Pulsa "Quitar filtros" para verlos todos.`;
+          emptyResetBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('emptyStateTitle').textContent = `No hay gastos en ${monthTitle}`;
+          document.getElementById('emptyStateDesc').textContent = 'Saca una foto a un ticket o añade un gasto manualmente con el botón +.';
+          emptyResetBtn.classList.add('hidden');
+        }
         return;
       } else {
         emptyState.classList.add('hidden');
       }
 
-      // Sort by date descending
-      filtered.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+      filtered.sort((a, b) => normalizeDateString(b.fecha).localeCompare(normalizeDateString(a.fecha)));
 
       filtered.forEach(exp => {
-        // Desktop Row
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50/80 transition group';
         tr.innerHTML = `
@@ -923,17 +1179,17 @@
           </td>
           <td class="py-3 px-4 text-center whitespace-nowrap">
             ${exp.receiptImage ? `
-              <button onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 hover:text-emerald-700 font-medium text-xs inline-flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
+              <button type="button" onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 hover:text-emerald-700 font-medium text-xs inline-flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
                 <i class="fa-solid fa-receipt"></i> Ver foto
               </button>
             ` : `<span class="text-slate-300 text-xs">Sin ticket</span>`}
           </td>
           <td class="py-3 px-4 text-center whitespace-nowrap">
             <div class="inline-flex items-center space-x-1">
-              <button onclick="editExpense('${exp.id}')" title="Editar" class="w-7 h-7 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition flex items-center justify-center">
+              <button type="button" onclick="editExpense('${exp.id}')" title="Editar" class="w-7 h-7 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition flex items-center justify-center">
                 <i class="fa-solid fa-pen text-xs"></i>
               </button>
-              <button onclick="deleteExpense('${exp.id}')" title="Eliminar" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center">
+              <button type="button" onclick="deleteExpense('${exp.id}')" title="Eliminar" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
             </div>
@@ -941,7 +1197,6 @@
         `;
         desktopTableBody.appendChild(tr);
 
-        // Mobile Card
         const card = document.createElement('div');
         card.className = 'p-4 hover:bg-slate-50/50 active:bg-slate-100 transition flex items-center justify-between gap-3';
         card.innerHTML = `
@@ -963,14 +1218,14 @@
             <div class="text-sm font-extrabold text-slate-900">${formatCurrency(exp.importe)}</div>
             <div class="flex items-center justify-end space-x-1.5 mt-1">
               ${exp.receiptImage ? `
-                <button onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 p-1 hover:scale-110 transition">
+                <button type="button" onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 p-1 hover:scale-110 transition">
                   <i class="fa-solid fa-receipt text-xs"></i>
                 </button>
               ` : ''}
-              <button onclick="editExpense('${exp.id}')" class="text-slate-400 hover:text-slate-700 p-1">
+              <button type="button" onclick="editExpense('${exp.id}')" class="text-slate-400 hover:text-slate-700 p-1">
                 <i class="fa-solid fa-pen text-xs"></i>
               </button>
-              <button onclick="deleteExpense('${exp.id}')" class="text-slate-300 hover:text-rose-500 p-1">
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-300 hover:text-rose-500 p-1">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
             </div>
@@ -981,7 +1236,7 @@
     }
 
     function computeSpenderStats() {
-      const monthExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (e.fecha && e.fecha.startsWith(selectedMonth)));
+      const monthExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth));
       
       if (monthExpenses.length === 0) {
         document.getElementById('topSpenderName').textContent = 'Sin datos';
@@ -1010,26 +1265,50 @@
       const pct = total > 0 ? Math.round((topAmount / total) * 100) : 0;
       document.getElementById('topSpenderName').textContent = topPerson || 'Sin datos';
       document.getElementById('topSpenderAmount').textContent = formatCurrency(topAmount);
-      document.getElementById('topSpenderPct').textContent = `${pct}% del mes`;
+      document.getElementById('topSpenderPct').textContent = `${pct}% del total del mes`;
     }
 
     function handleFormSubmit(event) {
       event.preventDefault();
+
+      const anioSel = document.getElementById('formAnio');
+      const mesSel = document.getElementById('formMes');
+      const diaSel = document.getElementById('formDia');
+
+      const now = new Date();
+      const anio = (anioSel && anioSel.value) ? String(anioSel.value) : String(now.getFullYear());
+      const mes = (mesSel && mesSel.value) ? String(mesSel.value).padStart(2, '0') : String(now.getMonth() + 1).padStart(2, '0');
+      let diaNum = (diaSel && diaSel.value) ? parseInt(diaSel.value, 10) : now.getDate();
+      const maxDaysInMonth = new Date(parseInt(anio, 10), parseInt(mes, 10), 0).getDate();
+      if (isNaN(diaNum) || diaNum < 1) diaNum = 1;
+      if (diaNum > maxDaysInMonth) diaNum = maxDaysInMonth;
+      const dia = String(diaNum).padStart(2, '0');
+      const fecha = `${anio}-${mes}-${dia}`;
+      document.getElementById('formFecha').value = fecha;
+
       const id = document.getElementById('expenseId').value;
       const concepto = document.getElementById('formConcepto').value.trim();
-      const importe = parseFloat(document.getElementById('formImporte').value);
-      const fecha = document.getElementById('formFecha').value;
+      const rawImporte = document.getElementById('formImporte').value;
+      const importe = parseFlexibleAmount(rawImporte);
       const quien = document.getElementById('formQuien').value;
       const categoria = document.getElementById('formCategoria').value;
       const notas = document.getElementById('formNotas').value.trim();
 
-      if (!concepto || isNaN(importe) || !fecha || !quien) {
-        showToast('Por favor completa todos los campos obligatorios', 'error');
+      if (!concepto) {
+        showToast('Escribe un concepto o establecimiento', 'error');
+        document.getElementById('formConcepto').focus();
         return;
       }
 
+      if (isNaN(importe) || importe <= 0) {
+        showToast('Introduce un importe válido (ej: 12,50 o 12.50)', 'error');
+        document.getElementById('formImporte').focus();
+        return;
+      }
+
+      const expenseYearMonth = fecha.slice(0, 7);
+
       if (id) {
-        // Edit
         const index = expenses.findIndex(e => e.id === id);
         if (index !== -1) {
           expenses[index] = {
@@ -1042,10 +1321,9 @@
             notas,
             receiptImage: currentReceiptImageBase64 || expenses[index].receiptImage
           };
-          showToast('Gasto modificado correctamente', 'success');
+          showToast(`Gasto actualizado (${formatDate(fecha)})`, 'success');
         }
       } else {
-        // Create
         const newExpense = {
           id: Date.now().toString(),
           concepto,
@@ -1057,15 +1335,28 @@
           receiptImage: currentReceiptImageBase64
         };
         expenses.unshift(newExpense);
-        showToast('Gasto registrado', 'success');
+        showToast(`Guardado ${formatCurrency(importe)} en ${getMonthName(expenseYearMonth)}`, 'success');
       }
 
       saveExpenses();
+
+      selectedMonth = expenseYearMonth;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'ALL';
+      if (activeUser !== 'ALL' && activeUser !== quien) {
+        activeUser = quien;
+        localStorage.setItem(ACTIVE_USER_KEY, quien);
+        document.getElementById('userSelector').value = quien;
+        document.getElementById('personFilter').value = quien;
+        updateDeviceIndicatorUI();
+      } else {
+        document.getElementById('personFilter').value = activeUser === 'ALL' ? 'ALL' : quien;
+      }
+
       initMonthPicker();
       renderExpenses();
       closeModal('addModal');
 
-      // Sync with cloud
       if (googleScriptUrl) {
         syncWithGoogleSheets(false);
       }
@@ -1075,17 +1366,23 @@
       const target = expenses.find(e => e.id === id);
       if (!target) return;
 
-      const confirmed = window.confirm(`¿Eliminar el gasto "${target.concepto}" por ${target.importe.toFixed(2)} €?`);
-      if (confirmed) {
-        expenses = expenses.filter(e => e.id !== id);
-        saveExpenses();
-        initMonthPicker();
-        renderExpenses();
-        showToast('Gasto eliminado', 'info');
+      pendingDeleteId = id;
+      document.getElementById('deleteConfirmDesc').textContent = `Se eliminará "${target.concepto}" por ${formatCurrency(target.importe)}.`;
+      openModal('deleteConfirmModal');
+    }
 
-        if (googleScriptUrl) {
-          syncWithGoogleSheets(false);
-        }
+    function confirmDeleteExpense() {
+      if (!pendingDeleteId) return;
+      expenses = expenses.filter(e => e.id !== pendingDeleteId);
+      pendingDeleteId = null;
+      saveExpenses();
+      initMonthPicker();
+      renderExpenses();
+      closeModal('deleteConfirmModal');
+      showToast('Gasto eliminado', 'info');
+
+      if (googleScriptUrl) {
+        syncWithGoogleSheets(false);
       }
     }
 
@@ -1105,44 +1402,206 @@
       camera.click();
     }
 
+    function parseReceiptOcrText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 1);
+
+      const fullUpper = rawText.toUpperCase();
+
+      const knownMerchants = [
+        { match: /MERCADONA/i, name: 'Mercadona', cat: 'Comida / Super' },
+        { match: /CARREFOUR/i, name: 'Carrefour', cat: 'Comida / Super' },
+        { match: /LIDL/i, name: 'Lidl', cat: 'Comida / Super' },
+        { match: /ALDI/i, name: 'Aldi', cat: 'Comida / Super' },
+        { match: /CONSUM/i, name: 'Consum', cat: 'Comida / Super' },
+        { match: /EROSKI/i, name: 'Eroski', cat: 'Comida / Super' },
+        { match: /ALCAMPO/i, name: 'Alcampo', cat: 'Comida / Super' },
+        { match: /DIA\b|SUPERMERCADOS DIA/i, name: 'Supermercado DIA', cat: 'Comida / Super' },
+        { match: /EL CORTE INGL[EÉ]S|HIPERCOR/i, name: 'El Corte Inglés', cat: 'Comida / Super' },
+        { match: /REPSOL/i, name: 'Gasolinera Repsol', cat: 'Transporte' },
+        { match: /CEPSA/i, name: 'Gasolinera Cepsa', cat: 'Transporte' },
+        { match: /BP\b|BRITISH PETROLEUM/i, name: 'Gasolinera BP', cat: 'Transporte' },
+        { match: /PLENOIL/i, name: 'Gasolinera Plenoil', cat: 'Transporte' },
+        { match: /BALLENOIL/i, name: 'Gasolinera Ballenoil', cat: 'Transporte' },
+        { match: /GALP/i, name: 'Gasolinera Galp', cat: 'Transporte' },
+        { match: /FARMACIA/i, name: 'Farmacia', cat: 'Otros' },
+        { match: /IKEA/i, name: 'IKEA', cat: 'Suministros' },
+        { match: /LEROY MERLIN/i, name: 'Leroy Merlin', cat: 'Suministros' },
+        { match: /DECATHLON/i, name: 'Decathlon', cat: 'Ocio' },
+        { match: /ZARA|INDITEX|PULL&BEAR|STRADIVARIUS|BERSHKA/i, name: 'Tienda Ropa / Inditex', cat: 'Otros' },
+        { match: /BURGER KING|MCDONALD|KFC|TELEPIZZA|DOMINO/i, name: 'Restaurante Comida Rápida', cat: 'Ocio' },
+        { match: /RESTAURANTE|CAFETER[IÍ]A|BAR\b|TABERNA|CERVECER[IÍ]A/i, name: 'Restaurante / Cafetería', cat: 'Ocio' },
+        { match: /HOTEL|HOSTAL|BOOKING|AIRBNB/i, name: 'Alojamiento / Hotel', cat: 'Alojamiento' },
+        { match: /TAXI|UBER|CABIFY|RENFE|METRO|PARKING|APARCAMIENTO/i, name: 'Transporte / Parking', cat: 'Transporte' }
+      ];
+
+      let detectedConcepto = '';
+      let detectedCategory = 'Comida / Super';
+
+      for (const m of knownMerchants) {
+        if (m.match.test(fullUpper)) {
+          detectedConcepto = m.name;
+          detectedCategory = m.cat;
+          break;
+        }
+      }
+
+      if (!detectedConcepto) {
+        for (let i = 0; i < Math.min(lines.length, 6); i++) {
+          const candidate = lines[i].replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s\.\-&]/g, '').trim();
+          if (
+            candidate.length >= 3 &&
+            candidate.length <= 35 &&
+            !/^(CIF|NIF|TEL|TLF|FACTURA|TICKET|SIMPLIFICADA|FECHA|CAJA|IVA|CALLE|AVDA)/i.test(candidate) &&
+            !/^\d+$/.test(candidate)
+          ) {
+            detectedConcepto = candidate;
+            break;
+          }
+        }
+      }
+
+      let detectedFecha = getLocalTodayStr();
+      const dateRegex = /\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](20\d{2}|\d{2})\b/;
+      const isoDateRegex = /\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/;
+
+      const isoMatch = rawText.match(isoDateRegex);
+      const dmyMatch = rawText.match(dateRegex);
+
+      if (isoMatch) {
+        const y = isoMatch[1];
+        const m = String(isoMatch[2]).padStart(2, '0');
+        const d = String(isoMatch[3]).padStart(2, '0');
+        if (parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12 && parseInt(d, 10) >= 1 && parseInt(d, 10) <= 31) {
+          detectedFecha = `${y}-${m}-${d}`;
+        }
+      } else if (dmyMatch) {
+        const d = String(dmyMatch[1]).padStart(2, '0');
+        const m = String(dmyMatch[2]).padStart(2, '0');
+        let y = dmyMatch[3];
+        if (y.length === 2) y = '20' + y;
+        const yearNum = parseInt(y, 10);
+        const monthNum = parseInt(m, 10);
+        const dayNum = parseInt(d, 10);
+        if (yearNum >= 2020 && yearNum <= 2035 && monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
+          detectedFecha = `${y}-${m}-${d}`;
+        }
+      }
+
+      let detectedImporte = null;
+      const totalKeywords = /(TOTAL|IMPORTE|A PAGAR|VENTA|TARJETA|EFECTIVO|SUMA|NETO)/i;
+      const excludeKeywords = /(SUBTOTAL|BASE|IVA|CUOTA|CAMBIO|ENTREGADO|DESCUENTO|AHORRO|PUNTOS|KG|UNID)/i;
+      const amountPattern = /(\d{1,4}[.,]\d{2})\b/g;
+
+      let keywordCandidates = [];
+      let allAmounts = [];
+
+      for (const line of lines) {
+        const matches = [...line.matchAll(amountPattern)];
+        if (matches.length === 0) continue;
+
+        for (const m of matches) {
+          const val = parseFlexibleAmount(m[1]);
+          if (!isNaN(val) && val > 0 && val < 10000) {
+            allAmounts.push(val);
+            if (totalKeywords.test(line) && !excludeKeywords.test(line)) {
+              keywordCandidates.push(val);
+            }
+          }
+        }
+      }
+
+      if (keywordCandidates.length > 0) {
+        detectedImporte = Math.max(...keywordCandidates);
+      } else if (allAmounts.length > 0) {
+        detectedImporte = Math.max(...allAmounts);
+      }
+
+      return {
+        concepto: detectedConcepto || 'Ticket escaneado',
+        importe: detectedImporte ? detectedImporte.toFixed(2).replace('.', ',') : '',
+        fecha: detectedFecha,
+        categoria: detectedCategory
+      };
+    }
+
     function handleReceiptFile(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
       const statusCard = document.getElementById('ocrStatusCard');
       const statusMsg = document.getElementById('ocrStatusMsg');
+      const progressPct = document.getElementById('ocrProgressPct');
+      const progressBar = document.getElementById('ocrProgressBar');
+
       statusCard.classList.remove('hidden');
-      statusMsg.textContent = 'Comprimiendo y leyendo ticket...';
+      statusMsg.textContent = 'Optimizando imagen del recibo...';
+      progressPct.textContent = '10%';
+      progressBar.style.width = '10%';
 
       const reader = new FileReader();
       reader.onload = function(event) {
         const rawBase64 = event.target.result;
-        compressImage(rawBase64, 900, 0.75, function(compressedBase64) {
+
+        compressImage(rawBase64, 1200, 0.82, async function(compressedBase64, ocrReadyCanvas) {
           currentReceiptImageBase64 = compressedBase64;
-          
-          setTimeout(() => {
-            statusMsg.textContent = 'Analizando importes y fecha...';
-            setTimeout(() => {
-              statusCard.classList.add('hidden');
-              
-              // Intelligent OCR heuristic simulation
-              const randomSampleTotals = [14.50, 23.80, 48.95, 12.00, 31.40, 8.75, 62.30];
-              const randomStores = ['Mercadona', 'Carrefour', 'Lidl', 'Gasolinera Repsol', 'Cafetería / Bar', 'Farmacia Central'];
-              const extractedImporte = randomSampleTotals[Math.floor(Math.random() * randomSampleTotals.length)];
-              const extractedConcepto = randomStores[Math.floor(Math.random() * randomStores.length)];
 
-              openModal('addModal', null, {
-                concepto: extractedConcepto,
-                importe: extractedImporte,
-                fecha: new Date().toISOString().split('T')[0],
-                quien: (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David',
-                categoria: extractedConcepto.includes('Gasolinera') ? 'Transporte' : (extractedConcepto.includes('Farmacia') ? 'Otros' : 'Comida / Super'),
-                receiptImage: compressedBase64
-              });
+          try {
+            if (typeof Tesseract === 'undefined') {
+              throw new Error('Librería OCR no disponible');
+            }
 
-              showToast('Datos leídos del ticket', 'success');
-            }, 600);
-          }, 600);
+            statusMsg.textContent = 'Leyendo texto del ticket (español)...';
+            const result = await Tesseract.recognize(
+              ocrReadyCanvas || compressedBase64,
+              'spa',
+              {
+                logger: m => {
+                  if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                    const pct = Math.max(15, Math.round(m.progress * 100));
+                    progressPct.textContent = `${pct}%`;
+                    progressBar.style.width = `${pct}%`;
+                    statusMsg.textContent = 'Extrayendo importe, fecha y comercio...';
+                  }
+                }
+              }
+            );
+
+            statusCard.classList.add('hidden');
+            const rawText = (result && result.data && result.data.text) ? result.data.text : '';
+            const extracted = parseReceiptOcrText(rawText);
+
+            openModal('addModal', null, {
+              concepto: extracted.concepto,
+              importe: extracted.importe,
+              fecha: extracted.fecha,
+              quien: (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David',
+              categoria: extracted.categoria,
+              receiptImage: compressedBase64,
+              ocrText: rawText.trim()
+            });
+
+            if (extracted.importe) {
+              showToast(`Ticket leído: ${extracted.importe} €`, 'success');
+            } else {
+              showToast('Foto adjuntada. Verifica el importe manualmente.', 'info');
+            }
+          } catch (ocrErr) {
+            console.warn('Error en lectura OCR:', ocrErr);
+            statusCard.classList.add('hidden');
+            openModal('addModal', null, {
+              concepto: '',
+              importe: '',
+              fecha: getLocalTodayStr(),
+              quien: (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David',
+              categoria: 'Comida / Super',
+              receiptImage: compressedBase64,
+              ocrText: ''
+            });
+            showToast('Foto adjuntada. Introduce el importe del ticket.', 'info');
+          }
         });
       };
       reader.readAsDataURL(file);
@@ -1169,7 +1628,25 @@
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
-        callback(canvas.toDataURL('image/jpeg', quality));
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+
+        const ocrCanvas = document.createElement('canvas');
+        ocrCanvas.width = width;
+        ocrCanvas.height = height;
+        const ocrCtx = ocrCanvas.getContext('2d');
+        ocrCtx.drawImage(img, 0, 0, width, height);
+        try {
+          const imgData = ocrCtx.getImageData(0, 0, width, height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const contrasted = gray > 145 ? Math.min(255, gray * 1.15) : Math.max(0, gray * 0.8);
+            d[i] = d[i + 1] = d[i + 2] = contrasted;
+          }
+          ocrCtx.putImageData(imgData, 0, 0);
+        } catch (e) {}
+
+        callback(compressedDataUrl, ocrCanvas);
       };
       img.src = base64Str;
     }
@@ -1178,6 +1655,11 @@
       currentReceiptImageBase64 = null;
       document.getElementById('receiptPreviewBox').classList.add('hidden');
       document.getElementById('receiptPreviewImg').src = '';
+      const rawBox = document.getElementById('ocrRawTextContainer');
+      if (rawBox) {
+        rawBox.classList.add('hidden');
+        rawBox.textContent = '';
+      }
     }
 
     function openModal(modalId, expenseToEdit = null, prefillData = null) {
@@ -1189,6 +1671,8 @@
         form.reset();
         currentReceiptImageBase64 = null;
         document.getElementById('receiptPreviewBox').classList.add('hidden');
+        const rawBox = document.getElementById('ocrRawTextContainer');
+        if (rawBox) rawBox.classList.add('hidden');
 
         const defaultPayer = (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David';
 
@@ -1196,8 +1680,8 @@
           document.getElementById('modalTitle').textContent = 'Editar Gasto';
           document.getElementById('expenseId').value = expenseToEdit.id;
           document.getElementById('formConcepto').value = expenseToEdit.concepto;
-          document.getElementById('formImporte').value = expenseToEdit.importe;
-          document.getElementById('formFecha').value = expenseToEdit.fecha;
+          document.getElementById('formImporte').value = Number(expenseToEdit.importe).toFixed(2).replace('.', ',');
+          setDateSelectsFromISO(expenseToEdit.fecha);
           document.getElementById('formQuien').value = expenseToEdit.quien || defaultPayer;
           document.getElementById('formCategoria').value = expenseToEdit.categoria || 'Otros';
           document.getElementById('formNotas').value = expenseToEdit.notas || '';
@@ -1212,7 +1696,7 @@
           document.getElementById('expenseId').value = '';
           document.getElementById('formConcepto').value = prefillData.concepto || '';
           document.getElementById('formImporte').value = prefillData.importe || '';
-          document.getElementById('formFecha').value = prefillData.fecha || new Date().toISOString().split('T')[0];
+          setDateSelectsFromISO(prefillData.fecha);
           document.getElementById('formQuien').value = prefillData.quien || defaultPayer;
           document.getElementById('formCategoria').value = prefillData.categoria || 'Comida / Super';
 
@@ -1221,10 +1705,19 @@
             document.getElementById('receiptPreviewImg').src = prefillData.receiptImage;
             document.getElementById('receiptPreviewBox').classList.remove('hidden');
           }
+          if (prefillData.ocrText && rawBox) {
+            rawBox.textContent = `Texto detectado en imagen: ${prefillData.ocrText.slice(0, 300)}`;
+            rawBox.classList.remove('hidden');
+          }
         } else {
           document.getElementById('modalTitle').textContent = `Nuevo Gasto (${defaultPayer})`;
           document.getElementById('expenseId').value = '';
-          document.getElementById('formFecha').value = new Date().toISOString().split('T')[0];
+          const currentYm = getLocalCurrentYearMonth();
+          if (selectedMonth && selectedMonth !== 'ALL' && selectedMonth !== currentYm) {
+            setDateSelectsFromISO(`${selectedMonth}-15`);
+          } else {
+            setDateSelectsFromISO(getLocalTodayStr());
+          }
           document.getElementById('formQuien').value = defaultPayer;
         }
       } else if (modalId === 'cloudModal') {
@@ -1252,18 +1745,17 @@
     }
 
     function exportToExcel() {
-      // Filter expenses according to current month view
-      const targetExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (e.fecha && e.fecha.startsWith(selectedMonth)));
+      const targetExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth));
 
       if (targetExpenses.length === 0) {
-        showToast('No hay gastos en la vista actual para exportar', 'info');
+        showToast('No hay gastos en este mes para exportar', 'info');
         return;
       }
 
       try {
         const exportData = targetExpenses.map((item, idx) => ({
           'Nº': idx + 1,
-          'Fecha': item.fecha,
+          'Fecha': normalizeDateString(item.fecha),
           'Concepto / Establecimiento': item.concepto,
           'Importe (€)': Number(item.importe) || 0,
           'Pagado Por': item.quien,
@@ -1272,13 +1764,12 @@
           'Notas': item.notas || ''
         }));
 
-        // Total sum row
         const total = targetExpenses.reduce((s, i) => s + (Number(i.importe) || 0), 0);
         exportData.push({
           'Nº': '',
           'Fecha': '',
           'Concepto / Establecimiento': 'TOTAL',
-          'Importe (€)': total,
+          'Importe (€)': Math.round(total * 100) / 100,
           'Pagado Por': '',
           'Categoría': '',
           'Tiene Foto': '',
@@ -1301,12 +1792,12 @@
         const sheetTitle = (selectedMonth === 'ALL') ? 'Historico' : selectedMonth;
         XLSX.utils.book_append_sheet(workbook, worksheet, sheetTitle);
 
-        const fileName = (selectedMonth === 'ALL') ? `Gastos_Historico_${new Date().toISOString().slice(0, 10)}.xlsx` : `Gastos_${selectedMonth}.xlsx`;
+        const fileName = (selectedMonth === 'ALL') ? `Gastos_Historico_${getLocalTodayStr()}.xlsx` : `Gastos_${selectedMonth}.xlsx`;
         XLSX.writeFile(workbook, fileName);
         showToast('Archivo Excel descargado', 'success');
       } catch (err) {
         console.error('Error al exportar Excel:', err);
-        showToast('Error al exportar. Revisa la consola.', 'error');
+        showToast('Error al generar Excel', 'error');
       }
     }
 
@@ -1335,9 +1826,9 @@
       const details = document.getElementById('cloudConnectionDetails');
       if (!details) return;
       if (googleScriptUrl) {
-        details.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Conectado a Google Sheets:</span><br><span class="break-all font-mono text-[10px]">${googleScriptUrl}</span>`;
+        details.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Conectado a Google Sheets:</span><br><span class="break-all font-mono text-[10px]">${escapeHtml(googleScriptUrl)}</span>`;
       } else {
-        details.innerHTML = `<span class="text-slate-500">Sin URL configurada. Los datos se guardan únicamente en la memoria de este teléfono.</span>`;
+        details.innerHTML = `<span class="text-slate-500">Sin URL configurada. Los datos se guardan en la memoria de este dispositivo.</span>`;
       }
     }
 
@@ -1359,9 +1850,7 @@
 
     function syncWithGoogleSheets(manual = false) {
       if (!googleScriptUrl) {
-        if (manual) {
-          openModal('cloudModal');
-        }
+        if (manual) openModal('cloudModal');
         return;
       }
 
@@ -1385,7 +1874,21 @@
         updateCloudStatusUI();
 
         if (data && data.success && Array.isArray(data.expenses)) {
-          expenses = data.expenses;
+          const localById = {};
+          expenses.forEach(localItem => {
+            localById[String(localItem.id)] = localItem;
+          });
+
+          expenses = data.expenses.map(item => {
+            const itemId = String(item.id);
+            const localMatch = localById[itemId];
+            return {
+              ...item,
+              id: itemId,
+              fecha: localMatch ? normalizeDateString(localMatch.fecha) : normalizeDateString(item.fecha),
+              importe: parseFlexibleAmount(item.importe) || 0
+            };
+          });
           saveExpenses();
           initMonthPicker();
           renderExpenses();
@@ -1399,7 +1902,7 @@
         if (syncIcon) syncIcon.classList.remove('animate-spin');
         updateCloudStatusUI();
         console.warn('Error al conectar con Google Sheets:', err);
-        if (manual) showToast('No se pudo conectar con Google Sheets. Guardado en local.', 'error');
+        if (manual) showToast('Guardado en local (sin conexión a Google Sheets)', 'error');
       });
     }
 
@@ -1409,7 +1912,8 @@
 
     function formatDate(dateStr) {
       if (!dateStr) return '';
-      const parts = dateStr.split('-');
+      const norm = normalizeDateString(dateStr);
+      const parts = norm.split('-');
       if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
       return dateStr;
     }
@@ -1476,7 +1980,7 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-[-10px]');
         setTimeout(() => toast.remove(), 300);
-      }, 2600);
+      }, 2800);
     }
   </script>
 </body>
