@@ -1,23 +1,34 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>GastoScan - Control de Gastos y Recibos</title>
-  
-  <!-- Tailwind CSS CDN -->
+  <meta name="theme-color" content="#059669" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GastoScan">
+  <title>GastoScan v2.1 — Control de Gastos</title>
+
+  <!-- Custom Emerald Receipt SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 14h24a3 3 0 0 1 3 3v33l-5-3-5 3-5-3-5 3-5-3-5 3V17a3 3 0 0 1 3-3z' fill='%23ffffff'/%3E%3Crect x='24' y='22' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3Crect x='24' y='29' width='12' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='24' y='36' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 14h24a3 3 0 0 1 3 3v33l-5-3-5 3-5-3-5 3-5-3-5 3V17a3 3 0 0 1 3-3z' fill='%23ffffff'/%3E%3Crect x='24' y='22' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3Crect x='24' y='29' width='12' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='24' y='36' width='16' height='3' rx='1.5' fill='%23059669'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- SheetJS for real Excel (.xlsx) export -->
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js for Monthly Donut Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- SheetJS for real Excel (.xlsx) Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <!-- Tesseract.js for real Optical Character Recognition (OCR) on receipt photos -->
+  <!-- Tesseract.js for Spanish OCR -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <!-- Google Font Plus Jakarta Sans -->
+  <!-- Plus Jakarta Sans Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,17 +39,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              900: '#064e3b'
-            }
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           }
         }
       }
@@ -52,50 +53,51 @@
       padding-bottom: env(safe-area-inset-bottom);
       overscroll-behavior-y: none;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      background-color: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(6px);
+    }
+    .swipe-row {
+      touch-action: pan-y;
+      transition: transform 0.18s ease-out;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-200">
 
-  <!-- Top App Bar -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2.5 sm:px-6">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center space-x-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 flex-shrink-0">
-          <i class="fa-solid fa-receipt text-lg"></i>
+  <!-- Slim Frosted-Glass Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 sm:px-5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand + Version + Cloud Status -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-sm shadow-emerald-500/30 flex-shrink-0">
+          <i class="fa-solid fa-receipt text-sm"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base font-bold tracking-tight text-slate-900 leading-none">GastoScan</h1>
-            <button type="button" onclick="openModal('deviceInfoModal')" title="Ver asignación de dispositivo" class="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full transition truncate">
-              <i id="deviceIcon" class="fa-solid fa-mobile-screen"></i>
-              <span id="deviceDetectedLabel" class="truncate">Detectando...</span>
-            </button>
+            <h1 class="text-sm font-extrabold tracking-tight leading-none truncate">GastoScan</h1>
+            <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">v2.1</span>
           </div>
-          <div class="flex items-center gap-2 mt-0.5">
-            <p class="text-[11px] text-slate-500 font-medium truncate" id="headerSubtitle">Cargando perfil...</p>
-            <button type="button" onclick="openModal('cloudModal')" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" id="cloudStatusBadge" title="Estado de la nube de Google Sheets">
-              <i class="fa-solid fa-cloud text-[9px] text-slate-400" id="cloudIcon"></i>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <button type="button" onclick="openModal('cloudModal')" id="cloudStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+              <i id="cloudIcon" class="fa-solid fa-cloud text-[9px]"></i>
               <span id="cloudStatusText">Local</span>
             </button>
+            <span class="text-slate-300 dark:text-slate-700 text-[10px]">•</span>
+            <span id="deviceDetectedLabel" class="text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[110px]">Dispositivo</span>
           </div>
         </div>
       </div>
 
-      <!-- User Selector & Actions -->
-      <div class="flex items-center space-x-1.5 flex-shrink-0">
+      <!-- Quick User Dropdown + Utility Icons -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
         <div class="relative">
-          <select id="userSelector" onchange="changeActiveUser(this.value)" class="text-xs font-bold pl-2.5 pr-7 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer">
+          <select id="userSelector" onchange="changeActiveUser(this.value)" aria-label="Seleccionar usuario" class="text-xs font-bold pl-2.5 pr-6 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer">
             <option value="David">👨 David</option>
             <option value="Marta">👩 Marta</option>
             <option value="Marco">👦 Marco</option>
@@ -103,347 +105,344 @@
             <option value="Dolores">👵 Dolores</option>
             <option value="ALL">👥 Todos</option>
           </select>
-          <i class="fa-solid fa-chevron-down absolute right-2.5 top-2.5 text-[10px] text-slate-400 pointer-events-none"></i>
+          <i class="fa-solid fa-chevron-down absolute right-2 top-2.5 text-[9px] text-slate-400 pointer-events-none"></i>
         </div>
 
-        <!-- Sync Button -->
-        <button type="button" onclick="syncWithGoogleSheets(true)" title="Sincronizar ahora" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+        <button type="button" onclick="toggleDarkMode()" title="Cambiar tema claro/oscuro" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 flex items-center justify-center transition active:scale-95">
+          <i id="themeIcon" class="fa-solid fa-moon text-xs"></i>
+        </button>
+
+        <button type="button" onclick="syncWithGoogleSheets(true)" title="Sincronizar con Google Sheets" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition active:scale-95">
           <i id="syncBtnIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
         </button>
 
-        <!-- Excel Export Button -->
-        <button type="button" id="btnExportExcel" onclick="exportToExcel()" title="Exportar a Excel" class="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 rounded-xl transition shadow-sm">
-          <i class="fa-solid fa-file-excel mr-1.5 text-sm text-emerald-600"></i>
-          <span>Excel</span>
-        </button>
-
-        <!-- New Expense Action -->
-        <button type="button" onclick="openModal('addModal')" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white hover:bg-slate-800 active:scale-90 transition">
-          <i class="fa-solid fa-plus text-xs"></i>
+        <button type="button" onclick="openModal('cloudModal')" title="Ajustes y Nube" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition active:scale-95">
+          <i class="fa-solid fa-gear text-xs"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 pb-28 space-y-4">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 pt-3 pb-28 sm:px-5 space-y-3">
 
-    <!-- Month Switcher & Selector Ribbon -->
-    <div class="bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
-      <div class="flex items-center space-x-1">
-        <button type="button" onclick="navigateMonth(-1)" title="Mes anterior" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
+    <!-- CRITICAL UX PRIORITY (v2.1): HERO ACTION BAR IMMEDIATELY AT TOP -->
+    <section aria-label="Acciones principales" class="grid grid-cols-12 gap-2">
+      <button type="button" onclick="openModal('addModal')" class="col-span-7 sm:col-span-8 h-14 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-plus text-sm"></i>
+        </span>
+        <span>Añadir gasto</span>
+      </button>
+
+      <button type="button" onclick="triggerReceiptScan()" class="col-span-5 sm:col-span-4 h-14 px-3 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-800 dark:border-slate-700 font-bold text-xs sm:text-sm shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-camera text-emerald-400 text-base"></i>
+        <span class="truncate">Escanear ticket</span>
+      </button>
+    </section>
+
+    <!-- Hidden Camera / Gallery Inputs -->
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptFile(event)">
+    <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleReceiptFile(event)">
+
+    <!-- OCR Processing Banner -->
+    <div id="ocrStatusCard" class="hidden bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3 space-y-2">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center animate-spin flex-shrink-0">
+          <i class="fa-solid fa-circle-notch text-xs"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-center">
+            <h4 class="text-xs font-bold text-emerald-950 dark:text-emerald-100">Leyendo ticket con OCR...</h4>
+            <span id="ocrProgressPct" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">0%</span>
+          </div>
+          <p id="ocrStatusMsg" class="text-[11px] text-emerald-700 dark:text-emerald-400 truncate">Preparando imagen...</p>
+        </div>
+      </div>
+      <div class="w-full bg-emerald-200/70 dark:bg-emerald-900 h-1.5 rounded-full overflow-hidden">
+        <div id="ocrProgressBar" class="bg-emerald-600 dark:bg-emerald-400 h-full transition-all duration-200" style="width: 5%"></div>
+      </div>
+    </div>
+
+    <!-- Month Switcher Bar -->
+    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="navigateMonth(-1)" title="Mes anterior" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <button type="button" onclick="navigateMonth(1)" title="Mes siguiente" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95">
+        <button type="button" onclick="navigateMonth(1)" title="Mes siguiente" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
 
-      <div class="flex-1 flex items-center justify-center gap-2 min-w-0">
-        <i class="fa-regular fa-calendar-days text-emerald-600 text-sm flex-shrink-0"></i>
-        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" class="text-xs sm:text-sm font-bold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate">
-          <!-- Rellenado dinámicamente -->
+      <div class="flex-1 flex items-center justify-center gap-1.5 min-w-0">
+        <select id="monthSelector" onchange="changeSelectedMonth(this.value)" aria-label="Seleccionar mes" class="w-full max-w-[240px] text-xs font-bold bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate">
         </select>
       </div>
 
-      <div class="flex items-center space-x-1.5 flex-shrink-0">
-        <button type="button" onclick="goToCurrentMonth()" class="px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
-          Mes actual
+      <button type="button" onclick="goToCurrentMonth()" class="px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border border-emerald-200/80 dark:border-emerald-800 rounded-xl transition flex-shrink-0">
+        Hoy
+      </button>
+    </div>
+
+    <!-- Compact Fintech Summary Card + Budget Progress + Collapsible Chart -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-3xl p-4 shadow-lg border border-slate-800/80 space-y-3 relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex items-start justify-between gap-2 relative">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="totalCardLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 truncate">Mes • Usuario</span>
+            <span id="receiptCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200 tabular-nums">0 gastos</span>
+          </div>
+          <div id="totalExpenseAmount" class="text-3xl font-extrabold tracking-tight tabular-nums mt-1">0,00 €</div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="openModal('budgetModal')" title="Configurar presupuestos" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-slate-100 transition flex items-center gap-1">
+            <i class="fa-solid fa-sliders text-[10px] text-emerald-300"></i>
+            <span class="hidden sm:inline">Presupuesto</span>
+          </button>
+          <button type="button" onclick="toggleChartPanel()" title="Ver gráfico mensual" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-slate-100 transition flex items-center gap-1">
+            <i class="fa-solid fa-chart-pie text-[10px] text-emerald-300"></i>
+            <span id="chartToggleText">Gráfico</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget Progress Bar -->
+      <div class="space-y-1 relative">
+        <div class="flex items-center justify-between text-[11px]">
+          <span id="budgetProgressLabel" class="text-slate-300 font-medium">Sin presupuesto mensual fijado</span>
+          <span id="budgetProgressPct" class="font-bold tabular-nums text-emerald-300"></span>
+        </div>
+        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+          <div id="budgetProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Secondary Row: Family Total + Export -->
+      <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-slate-300 relative">
+        <div class="flex items-center gap-1.5 truncate">
+          <span id="historicalLabel">Total familia:</span>
+          <span id="historicalTotal" class="font-bold text-white tabular-nums">0,00 €</span>
+        </div>
+        <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-bold transition">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>Exportar .xlsx</span>
         </button>
       </div>
-    </div>
 
-    <!-- Balance & Summary Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <!-- Total Month Card -->
-      <div class="col-span-2 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-4 rounded-3xl shadow-lg relative overflow-hidden">
-        <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl"></div>
-        <div class="flex justify-between items-start gap-2">
-          <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider truncate" id="totalCardLabel">Gasto del Mes</span>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-200 whitespace-nowrap" id="receiptCount">0 recibos</span>
-        </div>
-        <div class="mt-3">
-          <span class="text-3xl sm:text-4xl font-extrabold tracking-tight" id="totalExpenseAmount">0,00 €</span>
-        </div>
-        <div class="mt-3 flex items-center justify-between text-xs text-slate-300 border-t border-white/10 pt-2.5">
-          <span id="historicalLabel">Total Mes (Todos)</span>
-          <span id="historicalTotal" class="font-semibold text-emerald-400">0,00 €</span>
-        </div>
-      </div>
-
-      <!-- Quick Person Stats for Current Month -->
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
-            <i class="fa-solid fa-user"></i>
+      <!-- Collapsible Donut Chart Panel -->
+      <div id="chartPanel" class="hidden pt-3 border-t border-white/10 space-y-2.5 relative">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-200">Distribución del período</span>
+          <div class="inline-flex rounded-xl bg-white/10 p-0.5 text-[11px] font-semibold">
+            <button type="button" id="btnChartCat" onclick="setChartMode('category')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition">Por Categoría</button>
+            <button type="button" id="btnChartPerson" onclick="setChartMode('person')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">Por Persona</button>
           </div>
-          <span class="text-xs font-medium text-slate-500 truncate" id="topSpenderName">Pagador Top</span>
         </div>
-        <div class="mt-2">
-          <p class="text-lg font-bold text-slate-800" id="topSpenderAmount">0,00 €</p>
-          <p class="text-[11px] text-slate-400 truncate" id="topSpenderPct">0% del mes</p>
-        </div>
-      </div>
-
-      <!-- Quick Action / Camera Scan Button -->
-      <div onclick="triggerReceiptScan()" class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition p-3.5 rounded-2xl shadow-sm text-white flex flex-col justify-between group">
-        <div class="flex justify-between items-center">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Escáner OCR</span>
-          <i class="fa-solid fa-camera text-base group-hover:scale-110 transition-transform"></i>
-        </div>
-        <div>
-          <p class="text-sm font-bold leading-tight">Escanear Ticket</p>
-          <p class="text-[10px] text-emerald-100">Lee importe y fecha</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Hidden Camera / Gallery input -->
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptFile(event)">
-    <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleReceiptFile(event)">
-
-    <!-- Scanning status banner -->
-    <div id="ocrStatusCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 transition-all">
-      <div class="flex items-center space-x-3">
-        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center animate-spin flex-shrink-0">
-          <i class="fa-solid fa-circle-notch"></i>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex justify-between items-center">
-            <h4 class="text-xs font-bold text-emerald-950">Analizando imagen del ticket con OCR...</h4>
-            <span id="ocrProgressPct" class="text-xs font-extrabold text-emerald-700">0%</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div class="h-44 flex items-center justify-center">
+            <canvas id="monthlyDonutChart"></canvas>
           </div>
-          <p class="text-[11px] text-emerald-700 truncate" id="ocrStatusMsg">Preparando lector óptico...</p>
+          <div id="chartLegendContainer" class="space-y-1.5 text-xs max-h-44 overflow-y-auto no-scrollbar"></div>
         </div>
       </div>
-      <div class="w-full bg-emerald-200/70 h-1.5 rounded-full overflow-hidden">
-        <div id="ocrProgressBar" class="bg-emerald-600 h-full transition-all duration-200" style="width: 5%"></div>
-      </div>
-    </div>
+    </section>
 
-    <!-- Filters & Search -->
-    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row gap-2">
+    <!-- Instant Search + Photo Filter Pills + Category Filter -->
+    <section class="bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-2">
+      <div class="flex gap-2">
         <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-          <input type="text" id="searchInput" oninput="renderExpenses()" placeholder="Buscar por concepto, comercio o nota..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input type="text" id="searchInput" oninput="renderExpenses()" placeholder="Buscar comercio, concepto o nota..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
         </div>
-        <div class="flex gap-2">
-          <select id="personFilter" onchange="onPersonFilterChange(this.value)" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="ALL">Quién: Todos</option>
-            <option value="David">Quién: David</option>
-            <option value="Marta">Quién: Marta</option>
-            <option value="Marco">Quién: Marco</option>
-            <option value="Jaime">Quién: Jaime</option>
-            <option value="Dolores">Quién: Dolores</option>
-          </select>
-          <select id="categoryFilter" onchange="renderExpenses()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="ALL">Categoría: Todas</option>
-            <option value="Comida / Super">Comida / Super</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Alojamiento">Alojamiento</option>
-            <option value="Ocio">Ocio</option>
-            <option value="Suministros">Suministros</option>
-            <option value="Otros">Otros</option>
-          </select>
-        </div>
+        <select id="categoryFilter" onchange="renderExpenses()" aria-label="Filtrar por categoría" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="ALL">Categorías</option>
+          <option value="Comida / Super">Comida / Super</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Alojamiento">Alojamiento</option>
+          <option value="Ocio">Ocio</option>
+          <option value="Suministros">Suministros</option>
+          <option value="Otros">Otros</option>
+        </select>
       </div>
-    </div>
 
-    <!-- Expenses Container -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <h2 class="text-sm font-bold text-slate-900">Gastos Registrados</h2>
-          <span id="filteredBadge" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      <!-- Photo Filter Pills -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" id="pillPhotoAll" onclick="setPhotoFilter('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-emerald-600 text-white transition">Todos</button>
+          <button type="button" id="pillPhotoWith" onclick="setPhotoFilter('WITH')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-camera text-[10px] mr-1"></i>Con foto
+          </button>
+          <button type="button" id="pillPhotoWithout" onclick="setPhotoFilter('WITHOUT')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Sin foto</button>
         </div>
-        <button type="button" id="showAllUsersBtn" onclick="changeActiveUser('ALL')" class="hidden text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 underline">
-          Ver de todos los usuarios
+        <button type="button" id="showAllUsersBtn" onclick="changeActiveUser('ALL')" class="hidden text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex-shrink-0">
+          Ver todos
         </button>
       </div>
+    </section>
 
-      <!-- Desktop Table -->
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200">
-            <tr>
-              <th class="py-3 px-4">Fecha</th>
-              <th class="py-3 px-4">Concepto / Comercio</th>
-              <th class="py-3 px-4">Pagado Por</th>
-              <th class="py-3 px-4">Categoría</th>
-              <th class="py-3 px-4 text-right">Importe</th>
-              <th class="py-3 px-4 text-center">Ticket</th>
-              <th class="py-3 px-4 text-center">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-slate-700">
-          </tbody>
-        </table>
+    <!-- Ultra-Compact Expense List Container -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+      <!-- List Header with Select All -->
+      <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/80">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Gastos</span>
+          <span id="filteredBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 tabular-nums">0</span>
+        </label>
+        <span class="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">Desliza izq. borrar • der. editar</span>
       </div>
 
-      <!-- Mobile List View -->
-      <div id="mobileListContainer" class="md:hidden divide-y divide-slate-100">
-      </div>
+      <!-- Compact Rows Container -->
+      <div id="expenseListContainer" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
 
       <!-- Empty State -->
-      <div id="emptyState" class="hidden p-8 text-center">
-        <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
+      <div id="emptyState" class="hidden p-7 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-xl mb-2.5">
           <i class="fa-solid fa-receipt"></i>
         </div>
-        <p class="text-sm font-semibold text-slate-700" id="emptyStateTitle">No hay gastos en este período</p>
-        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto" id="emptyStateDesc">Saca una foto a un ticket o añade un gasto manualmente usando el botón inferior.</p>
-        <div class="mt-4 flex items-center justify-center gap-2">
-          <button type="button" onclick="openModal('addModal')" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">
-            + Añadir Gasto
-          </button>
-          <button type="button" id="emptyResetFiltersBtn" onclick="resetFilters()" class="hidden px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200">
-            Quitar filtros
-          </button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Bottom Mobile Action Bar -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 px-4 py-2.5 sm:px-6 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-    <div class="max-w-md mx-auto flex items-center justify-between">
-      <button type="button" onclick="triggerReceiptScan()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
-        <i class="fa-solid fa-camera text-lg"></i>
-        <span class="text-[10px] font-medium mt-1">Foto Ticket</span>
-      </button>
-
-      <div class="flex-1 flex justify-center -mt-6">
-        <button type="button" onclick="openModal('addModal')" class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/40 active:scale-95 transition transform hover:-translate-y-0.5">
-          <i class="fa-solid fa-plus text-xl"></i>
+        <p id="emptyStateTitle" class="text-xs font-bold text-slate-700 dark:text-slate-200">No hay gastos en este período</p>
+        <p id="emptyStateDesc" class="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-xs mx-auto">Pulsa "+ Añadir gasto" arriba o escanea un ticket para empezar.</p>
+        <button type="button" id="emptyResetFiltersBtn" onclick="resetFilters()" class="hidden mt-3 px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Quitar filtros
         </button>
       </div>
+    </section>
 
-      <button type="button" onclick="exportToExcel()" class="flex flex-col items-center justify-center text-slate-600 hover:text-emerald-600 transition flex-1 py-1">
-        <i class="fa-solid fa-file-excel text-lg text-emerald-600"></i>
-        <span class="text-[10px] font-medium mt-1">Excel Mes</span>
-      </button>
+    <!-- Footer with Version -->
+    <footer class="text-center text-[11px] text-slate-400 dark:text-slate-600 pt-2 pb-4">
+      GastoScan <span class="app-version-text font-semibold">v2.1</span> • Gestión familiar de gastos y recibos
+    </footer>
+  </main>
+
+  <!-- Floating Bulk Action Bar (Visible when >=1 expense selected) -->
+  <div id="bulkActionBar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-slate-900 dark:bg-slate-800 text-white rounded-2xl shadow-2xl border border-slate-700 px-3 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span id="bulkSelectedCount" class="w-6 h-6 rounded-lg bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center tabular-nums flex-shrink-0">0</span>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="openBulkModal('category')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-tag mr-1 text-amber-300"></i>Categoría
+        </button>
+        <button type="button" onclick="openBulkModal('person')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-user mr-1 text-sky-300"></i>Persona
+        </button>
+        <button type="button" onclick="requestBulkDelete()" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-[11px] font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-trash mr-1"></i>Borrar
+        </button>
+      </div>
     </div>
+    <button type="button" onclick="clearSelection()" title="Cancelar selección" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center flex-shrink-0">
+      <i class="fa-solid fa-xmark text-xs"></i>
+    </button>
+  </div>
+
+  <!-- Sleek Minimal Floating Bottom Dock (One-thumb reach when scrolled) -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-sm bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-between gap-1">
+    <button type="button" onclick="triggerReceiptScan()" class="flex-1 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center justify-center">
+      <i class="fa-solid fa-camera text-sm text-emerald-600 dark:text-emerald-400"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Ticket</span>
+    </button>
+
+    <button type="button" onclick="openModal('addModal')" class="flex-[1.5] py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-1.5">
+      <i class="fa-solid fa-plus text-sm"></i>
+      <span>Añadir gasto</span>
+    </button>
+
+    <button type="button" onclick="exportToExcel()" class="flex-1 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex flex-col items-center justify-center">
+      <i class="fa-solid fa-file-excel text-sm text-emerald-600 dark:text-emerald-400"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Excel</span>
+    </button>
   </nav>
 
-  <!-- Add/Edit Expense Modal -->
-  <div id="addModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      
-      <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">
-            <i class="fa-solid fa-pen-to-square"></i>
+  <!-- ADD / EDIT EXPENSE BOTTOM-SHEET MODAL -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-plus"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900" id="modalTitle">Nuevo Gasto</h3>
-            <p class="text-[11px] text-slate-400">Admite decimales con coma o punto (ej: 12,50)</p>
+            <h3 id="modalTitle" class="text-sm font-extrabold">Añadir gasto</h3>
+            <p class="text-[11px] text-slate-400">Coma o punto en decimales (ej: 12,50)</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal('addModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+        <button type="button" onclick="closeModal('addModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <!-- Modal Body Form -->
-      <form id="expenseForm" onsubmit="handleFormSubmit(event)" novalidate class="p-5 overflow-y-auto space-y-4 text-xs">
+      <form id="expenseForm" onsubmit="handleFormSubmit(event)" novalidate class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
         <input type="hidden" id="expenseId">
 
-        <!-- Receipt Camera Action Bar inside Modal -->
-        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="flex items-center space-x-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
-              <i class="fa-solid fa-receipt text-sm"></i>
-            </div>
-            <div class="min-w-0">
-              <p class="font-semibold text-emerald-950 text-xs truncate">Escanear recibo con cámara</p>
-              <p class="text-[10px] text-emerald-700 truncate">Extrae importe, fecha y comercio del ticket</p>
-            </div>
+        <!-- Quick OCR Bar inside Form -->
+        <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/70 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400 text-sm"></i>
+            <span class="font-semibold text-emerald-900 dark:text-emerald-200 truncate">Rellenar desde foto del ticket</span>
           </div>
           <div class="flex gap-1.5 flex-shrink-0">
-            <button type="button" onclick="triggerReceiptScan()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-[11px] shadow-sm flex items-center gap-1">
+            <button type="button" onclick="triggerReceiptScan()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-[11px] flex items-center gap-1">
               <i class="fa-solid fa-camera"></i> Cámara
             </button>
-            <button type="button" onclick="document.getElementById('galleryInput').click()" title="Subir de galería" class="px-2.5 py-1.5 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 font-medium rounded-xl text-[11px] flex items-center gap-1">
+            <button type="button" onclick="document.getElementById('galleryInput').click()" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-bold rounded-xl text-[11px] flex items-center gap-1">
               <i class="fa-solid fa-image"></i> Galería
             </button>
           </div>
         </div>
 
-        <!-- Receipt Thumbnail preview -->
-        <div id="receiptPreviewBox" class="hidden relative bg-slate-100 rounded-2xl p-2.5 border border-slate-200 space-y-2">
-          <div class="flex items-center space-x-3">
-            <img id="receiptPreviewImg" src="" alt="Ticket preview" class="w-14 h-14 object-cover rounded-xl border border-slate-300 bg-white">
+        <!-- Receipt Preview -->
+        <div id="receiptPreviewBox" class="hidden bg-slate-100 dark:bg-slate-800 rounded-2xl p-2.5 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center gap-3">
+            <img id="receiptPreviewImg" src="" alt="Recibo" class="w-12 h-12 object-cover rounded-xl border border-slate-300 dark:border-slate-600 bg-white">
             <div class="flex-1 min-w-0">
-              <p class="font-semibold text-slate-800 text-[11px] truncate">Foto del ticket adjuntada</p>
-              <p id="ocrSummaryBadge" class="text-[10px] text-emerald-700 font-medium">✓ Revisa los datos leídos abajo</p>
+              <p class="font-bold text-[11px] truncate">Foto del ticket adjuntada</p>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Revisa importe y fecha antes de guardar</p>
             </div>
-            <button type="button" onclick="removeAttachedReceipt()" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1">
+            <button type="button" onclick="removeAttachedReceipt()" class="text-rose-500 hover:text-rose-600 px-2 py-1">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
-          <div id="ocrRawTextContainer" class="hidden bg-white rounded-xl p-2 border border-slate-200 text-[10px] text-slate-500 max-h-20 overflow-y-auto font-mono"></div>
+          <div id="ocrRawTextContainer" class="hidden bg-white dark:bg-slate-900 rounded-xl p-2 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 max-h-16 overflow-y-auto font-mono"></div>
         </div>
 
-        <!-- Importe & Fecha -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1" for="formImporte">Importe Total (€) *</label>
+        <!-- Amount & Date (Día / Mes / Año) -->
+        <div class="grid grid-cols-12 gap-2.5">
+          <div class="col-span-5">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formImporte">Importe (€) *</label>
             <div class="relative">
-              <input
-                type="text"
-                inputmode="decimal"
-                id="formImporte"
-                required
-                placeholder="0,00"
-                autocomplete="off"
-                class="w-full pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-900 text-sm"
-              >
+              <input type="text" inputmode="decimal" id="formImporte" required placeholder="0,00" autocomplete="off" class="w-full pl-3 pr-7 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-extrabold text-sm tabular-nums">
               <span class="absolute right-3 top-2.5 font-bold text-slate-400">€</span>
             </div>
           </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Fecha del Gasto *</label>
-            <input type="hidden" id="formFecha">
+          <div class="col-span-7">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Fecha (Día / Mes / Año) *</label>
             <div class="grid grid-cols-3 gap-1">
-              <select id="formDia" onchange="syncDateSelectsToHidden()" class="px-1.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
+              <select id="formDia" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <select id="formMes" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="01">Ene</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Abr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Ago</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option>
               </select>
-              <select id="formMes" onchange="syncDateSelectsToHidden()" class="px-1.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
-                <option value="01">Ene</option>
-                <option value="02">Feb</option>
-                <option value="03">Mar</option>
-                <option value="04">Abr</option>
-                <option value="05">May</option>
-                <option value="06">Jun</option>
-                <option value="07">Jul</option>
-                <option value="08">Ago</option>
-                <option value="09">Sep</option>
-                <option value="10">Oct</option>
-                <option value="11">Nov</option>
-                <option value="12">Dic</option>
-              </select>
-              <select id="formAnio" onchange="syncDateSelectsToHidden()" class="px-1 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-bold text-center text-xs">
-              </select>
+              <select id="formAnio" onchange="clampDayToMonth()" class="px-1 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-center text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             </div>
           </div>
         </div>
 
-        <!-- Concepto -->
+        <!-- Concept -->
         <div>
-          <label class="block font-semibold text-slate-700 mb-1" for="formConcepto">Concepto o Establecimiento *</label>
-          <input
-            type="text"
-            id="formConcepto"
-            required
-            placeholder="Ej. Mercadona, Gasolinera, Restaurante..."
-            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-medium"
-          >
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formConcepto">Concepto o Comercio *</label>
+          <input type="text" id="formConcepto" required placeholder="Ej. Mercadona, Repsol, Farmacia..." class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
         </div>
 
-        <!-- Quién y Categoría -->
-        <div class="grid grid-cols-2 gap-3">
+        <!-- Payer & Category -->
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1" for="formQuien">¿Quién pagó? *</label>
-            <select id="formQuien" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formQuien">¿Quién pagó? *</label>
+            <select id="formQuien" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="David">👨 David</option>
               <option value="Marta">👩 Marta</option>
               <option value="Marco">👦 Marco</option>
@@ -452,8 +451,8 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1" for="formCategoria">Categoría</label>
-            <select id="formCategoria" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formCategoria">Categoría</label>
+            <select id="formCategoria" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="Comida / Super">Comida / Super</option>
               <option value="Transporte">Transporte</option>
               <option value="Alojamiento">Alojamiento</option>
@@ -464,197 +463,238 @@
           </div>
         </div>
 
-        <!-- Notas opcionales -->
+        <!-- Optional Notes -->
         <div>
-          <label class="block font-semibold text-slate-700 mb-1" for="formNotas">Notas adicionales (opcional)</label>
-          <textarea id="formNotas" rows="2" placeholder="Detalles, desglose de productos..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 font-normal"></textarea>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="formNotas">Notas (opcional)</label>
+          <input type="text" id="formNotas" placeholder="Detalle rápido..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
-        <!-- Buttons -->
-        <div class="pt-2 flex gap-2">
-          <button type="button" onclick="closeModal('addModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold transition">
-            Cancelar
-          </button>
-          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-1">
-            <i class="fa-solid fa-check"></i> Guardar Gasto
+        <div class="pt-1 flex gap-2">
+          <button type="button" onclick="closeModal('addModal')" class="flex-1 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold transition">Cancelar</button>
+          <button type="submit" class="flex-[1.5] py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white rounded-xl font-extrabold shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-check"></i> Guardar gasto
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Custom Delete Confirmation Modal -->
+  <!-- BUDGET SETTINGS MODAL -->
+  <div id="budgetModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Presupuestos Mensuales (€)</h3>
+        <button type="button" onclick="closeModal('budgetModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <form onsubmit="saveBudgets(event)" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-emerald-700 dark:text-emerald-400 mb-1" for="budgetGlobalInput">Límite Mensual Global (€)</label>
+          <input type="text" inputmode="decimal" id="budgetGlobalInput" placeholder="Ej: 1500" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <p class="font-bold text-slate-500 dark:text-slate-400 uppercase text-[10px]">Límites por categoría (opcional)</p>
+          <div id="categoryBudgetsInputs" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('budgetModal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-extrabold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BULK REASSIGN MODAL -->
+  <div id="bulkModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <h3 id="bulkModalTitle" class="text-sm font-extrabold">Reasignar selección</h3>
+      <select id="bulkModalSelect" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('bulkModal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="applyBulkReassign()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
   <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-lg">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-trash-can"></i>
       </div>
       <div>
-        <h3 class="text-sm font-bold text-slate-900">¿Eliminar este gasto?</h3>
-        <p class="text-xs text-slate-500 mt-1" id="deleteConfirmDesc">Esta acción no se puede deshacer.</p>
+        <h3 id="deleteConfirmTitle" class="text-sm font-extrabold">¿Eliminar gasto?</h3>
+        <p id="deleteConfirmDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Esta acción no se puede deshacer.</p>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">
-          Cancelar
-        </button>
-        <button type="button" onclick="confirmDeleteExpense()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">
-          Sí, eliminar
-        </button>
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="confirmDeleteAction()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-extrabold">Sí, eliminar</button>
       </div>
     </div>
   </div>
 
-  <!-- Device Info & Association Modal -->
-  <div id="deviceInfoModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm">
-            <i class="fa-solid fa-laptop-mobile"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Asignación por Dispositivo</h3>
-            <p class="text-[11px] text-slate-400">Reglas automáticas de inicio</p>
-          </div>
+  <!-- SETTINGS, DEVICE PINNING & CLOUD SYNC MODAL -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-extrabold">Ajustes y Nube</h3>
+          <span class="app-version-badge text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">v2.1</span>
         </div>
-        <button type="button" onclick="closeModal('deviceInfoModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <button type="button" onclick="closeModal('cloudModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <div class="space-y-2 text-xs">
-        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-          <p class="font-bold text-slate-700">Dispositivo actual detectado:</p>
-          <p class="text-slate-900 font-mono text-[11px] mt-0.5 break-all" id="debugDeviceName">Analizando...</p>
-          <p class="text-[10px] text-emerald-600 font-semibold mt-1" id="debugDeviceMatch">Asignado a: ...</p>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Google Sheets URL -->
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 dark:text-slate-300" for="googleScriptUrlInput">URL de Google Apps Script (/exec)</label>
+          <input type="url" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <p id="cloudConnectionDetails" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          <button type="button" onclick="saveGoogleScriptUrl()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-extrabold transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Guardar y Sincronizar
+          </button>
         </div>
 
-        <div class="space-y-1.5 text-[11px] text-slate-600">
-          <p class="font-bold text-slate-800">Reglas configuradas:</p>
-          <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span>📱 <b>David:</b></span>
-            <span class="text-slate-500">Este teléfono fijado</span>
+        <!-- Device Auto-Detection & Pinning -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 dark:text-slate-300">Detección de dispositivo</span>
+            <span id="debugDeviceMatch" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"></span>
           </div>
-          <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span>🍏 <b>Marta:</b></span>
-            <span class="text-slate-500">Móvil Apple (iPhone / iOS)</span>
+          <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+            <div>📱 <b>David:</b> Teléfono fijado manualmente</div>
+            <div>🍏 <b>Marta:</b> iPhone / iPad (iOS)</div>
+            <div>📱 <b>Marco:</b> Samsung Galaxy A36</div>
+            <div>💻 <b>Jaime:</b> Tablet Xiaomi / Android</div>
+            <div>👵 <b>Dolores:</b> Cualquier otro dispositivo</div>
           </div>
-          <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span>📱 <b>Marco:</b></span>
-            <span class="text-slate-500">Samsung Galaxy A36</span>
-          </div>
-          <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span>💻 <b>Jaime:</b></span>
-            <span class="text-slate-500">Tablet Xiaomi / Redmi / Pad</span>
-          </div>
-          <div class="flex items-center justify-between py-1 border-b border-slate-100">
-            <span>👵 <b>Dolores:</b></span>
-            <span class="text-slate-500">Cualquier otro dispositivo</span>
-          </div>
-        </div>
-
-        <button type="button" onclick="markCurrentDeviceAsDavid()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2">
-          <i class="fa-solid fa-fingerprint"></i>
-          <span>Fijar este móvil como el de David</span>
-        </button>
-      </div>
-
-      <button type="button" onclick="closeModal('deviceInfoModal')" class="w-full py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">
-        Cerrar
-      </button>
-    </div>
-  </div>
-
-  <!-- Google Sheets Sync Configuration Modal -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
-            <i class="fa-solid fa-cloud"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Nube de Google Sheets</h3>
-            <p class="text-[11px] text-slate-400">Sincronización para los 5 teléfonos</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('cloudModal')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <p class="text-slate-600">
-          Pega aquí la <b>URL de la aplicación web</b> de Google Apps Script (terminada en <code>/exec</code>) para sincronizar todos los teléfonos:
-        </p>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1" for="googleScriptUrlInput">URL de Google Apps Script (/exec)</label>
-          <input type="url" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-        </div>
-
-        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1 text-[11px] text-slate-500">
-          <p class="font-bold text-slate-700">Estado de la conexión:</p>
-          <p id="cloudConnectionDetails" class="text-slate-600">No configurado (usando almacenamiento local).</p>
-        </div>
-
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="saveGoogleScriptUrl()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-save"></i> Guardar y Sincronizar
+          <button type="button" onclick="markCurrentDeviceAsDavid()" class="w-full py-2.5 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-fingerprint text-emerald-400"></i> Fijar este teléfono como el de David
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Photo Receipt Viewer Modal -->
+  <!-- PHOTO RECEIPT VIEWER MODAL -->
   <div id="imageViewerModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl relative">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="p-3 bg-slate-900 text-white flex justify-between items-center">
-        <span class="text-xs font-bold truncate pr-2" id="viewerTitle">Foto del Ticket</span>
-        <button type="button" onclick="closeModal('imageViewerModal')" class="text-white hover:text-slate-300 text-lg px-2">
+        <span id="viewerTitle" class="text-xs font-bold truncate pr-2">Ticket</span>
+        <button type="button" onclick="closeModal('imageViewerModal')" class="text-white hover:text-slate-300 px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="p-2 bg-slate-100 max-h-[70vh] flex items-center justify-center overflow-auto">
-        <img id="viewerImage" src="" alt="Ticket Completo" class="max-h-[65vh] w-auto rounded-xl object-contain shadow-sm">
+      <div class="p-2 bg-slate-100 dark:bg-slate-950 max-h-[68vh] flex items-center justify-center overflow-auto">
+        <img id="viewerImage" src="" alt="Recibo completo" class="max-h-[62vh] w-auto rounded-xl object-contain">
       </div>
-      <div class="p-3 text-center bg-white border-t border-slate-100">
-        <button type="button" onclick="closeModal('imageViewerModal')" class="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
-          Cerrar
-        </button>
+      <div class="p-3 flex gap-2">
+        <a id="viewerDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl text-center">Abrir en Drive</a>
+        <button type="button" onclick="closeModal('imageViewerModal')" class="flex-1 py-2 bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold rounded-xl">Cerrar</button>
       </div>
     </div>
   </div>
 
   <script>
+    const APP_VERSION = 'v2.1';
     const STORAGE_KEY = 'gastoscan_data_v3';
     const LEGACY_KEYS = ['gastoscan_data_v2', 'gastoscan_data_v1'];
+    const DELETED_IDS_KEY = 'gastoscan_deleted_ids_v1';
+    const BUDGETS_KEY = 'gastoscan_budgets_v1';
     const ACTIVE_USER_KEY = 'gastoscan_active_user';
     const THIS_PHONE_IS_DAVID_KEY = 'gastoscan_device_is_david';
     const GOOGLE_SCRIPT_URL_KEY = 'gastoscan_google_script_url';
+    const THEME_KEY = 'gastoscan_theme';
+
     const TEAM_MEMBERS = ['David', 'Marta', 'Marco', 'Jaime', 'Dolores'];
+    const CATEGORIES = ['Comida / Super', 'Transporte', 'Alojamiento', 'Ocio', 'Suministros', 'Otros'];
+    const MONTH_NAMES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    const USER_COLORS = {
+      David: { bg: 'bg-emerald-100 dark:bg-emerald-950/80', text: 'text-emerald-700 dark:text-emerald-300', hex: '#10b981' },
+      Marta: { bg: 'bg-violet-100 dark:bg-violet-950/80', text: 'text-violet-700 dark:text-violet-300', hex: '#8b5cf6' },
+      Marco: { bg: 'bg-sky-100 dark:bg-sky-950/80', text: 'text-sky-700 dark:text-sky-300', hex: '#0ea5e9' },
+      Jaime: { bg: 'bg-amber-100 dark:bg-amber-950/80', text: 'text-amber-700 dark:text-amber-300', hex: '#f59e0b' },
+      Dolores: { bg: 'bg-rose-100 dark:bg-rose-950/80', text: 'text-rose-700 dark:text-rose-300', hex: '#f43f5e' }
+    };
+
+    const CATEGORY_COLORS = {
+      'Comida / Super': '#f59e0b',
+      'Transporte': '#0ea5e9',
+      'Alojamiento': '#6366f1',
+      'Ocio': '#f43f5e',
+      'Suministros': '#a855f7',
+      'Otros': '#64748b'
+    };
 
     let expenses = [];
+    let deletedIds = [];
+    let budgets = { global: 0, categories: {} };
     let activeUser = 'David';
     let selectedMonth = '';
+    let photoFilter = 'ALL';
+    let selectedIds = new Set();
     let currentReceiptImageBase64 = null;
+    let pendingDeleteMode = null; // 'single' | 'bulk'
     let pendingDeleteId = null;
-    let detectedDeviceSummary = { user: 'Dolores', label: 'Dispositivo general', icon: 'fa-mobile-screen', details: '' };
+    let bulkModalMode = 'category';
+    let chartMode = 'category';
+    let chartInstance = null;
+    let detectedDeviceSummary = { user: 'Dolores', label: 'Dolores' };
     let googleScriptUrl = localStorage.getItem(GOOGLE_SCRIPT_URL_KEY) || '';
     let isSyncing = false;
 
-    const MONTH_NAMES_ES = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
+    // --- Dynamic PWA Manifest ---
+    (function injectManifest() {
+      const manifest = {
+        name: 'GastoScan',
+        short_name: 'GastoScan',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#020617',
+        theme_color: '#059669',
+        icons: [{
+          src: document.querySelector('link[rel="icon"]').href,
+          sizes: '192x192',
+          type: 'image/svg+xml'
+        }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
 
+    // --- Theme (Auto + Manual) ---
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved ? saved === 'dark' : prefersDark);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.content = isDark ? '#0f172a' : '#059669';
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      applyTheme(isDark);
+      if (chartInstance) renderChart();
+    }
+
+    // --- Date & Decimal Helpers ---
     function getLocalTodayStr() {
       const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function getLocalCurrentYearMonth() {
@@ -663,67 +703,36 @@
     }
 
     function parseFlexibleAmount(rawVal) {
-      if (typeof rawVal === 'number') return rawVal;
+      if (typeof rawVal === 'number') return isNaN(rawVal) ? NaN : Math.round(rawVal * 100) / 100;
       if (!rawVal) return NaN;
       let str = String(rawVal).trim().replace(/[€$\s]/g, '');
       if (!str) return NaN;
-
-      const hasComma = str.includes(',');
-      const hasDot = str.includes('.');
-
-      if (hasComma && hasDot) {
-        if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
-          str = str.replace(/\./g, '').replace(',', '.');
-        } else {
-          str = str.replace(/,/g, '');
-        }
-      } else if (hasComma) {
+      if (str.includes(',') && str.includes('.')) {
+        str = str.lastIndexOf(',') > str.lastIndexOf('.') ? str.replace(/\./g, '').replace(',', '.') : str.replace(/,/g, '');
+      } else if (str.includes(',')) {
         str = str.replace(',', '.');
       }
-
       const parsed = parseFloat(str);
       return isNaN(parsed) ? NaN : Math.round(parsed * 100) / 100;
     }
 
     function normalizeDateString(rawDate) {
       if (!rawDate) return getLocalTodayStr();
-
       if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
         return `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-${String(rawDate.getDate()).padStart(2, '0')}`;
       }
-
       const str = String(rawDate).trim();
-      if (!str) return getLocalTodayStr();
-
       if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
         const d = new Date(str);
-        if (!isNaN(d.getTime())) {
-          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
+        if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
-
-      const ymdMatch = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
-      if (ymdMatch) {
-        const yyyy = ymdMatch[1];
-        const mm = String(Math.min(12, Math.max(1, parseInt(ymdMatch[2], 10)))).padStart(2, '0');
-        const dd = String(Math.min(31, Math.max(1, parseInt(ymdMatch[3], 10)))).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
+      const ymd = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+      if (ymd) return `${ymd[1]}-${String(Math.min(12, Math.max(1, +ymd[2]))).padStart(2, '0')}-${String(Math.min(31, Math.max(1, +ymd[3]))).padStart(2, '0')}`;
+      const dmy = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+      if (dmy) {
+        const yyyy = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
+        return `${yyyy}-${String(Math.min(12, Math.max(1, +dmy[2]))).padStart(2, '0')}-${String(Math.min(31, Math.max(1, +dmy[1]))).padStart(2, '0')}`;
       }
-
-      const dmyMatch = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
-      if (dmyMatch) {
-        const dd = String(Math.min(31, Math.max(1, parseInt(dmyMatch[1], 10)))).padStart(2, '0');
-        const mm = String(Math.min(12, Math.max(1, parseInt(dmyMatch[2], 10)))).padStart(2, '0');
-        let yyyy = String(dmyMatch[3]);
-        if (yyyy.length === 2) yyyy = '20' + yyyy;
-        return `${yyyy}-${mm}-${dd}`;
-      }
-
-      const parsedFallback = new Date(str);
-      if (!isNaN(parsedFallback.getTime())) {
-        return `${parsedFallback.getFullYear()}-${String(parsedFallback.getMonth() + 1).padStart(2, '0')}-${String(parsedFallback.getDate()).padStart(2, '0')}`;
-      }
-
       return getLocalTodayStr();
     }
 
@@ -734,1253 +743,861 @@
     function initDateSelectsUI() {
       const diaSel = document.getElementById('formDia');
       const anioSel = document.getElementById('formAnio');
-      if (!diaSel || !anioSel) return;
-
       diaSel.innerHTML = '';
       for (let d = 1; d <= 31; d++) {
-        const val = String(d).padStart(2, '0');
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        diaSel.appendChild(opt);
+        const v = String(d).padStart(2, '0');
+        diaSel.innerHTML += `<option value="${v}">${v}</option>`;
       }
-
-      const currentYear = new Date().getFullYear();
+      const cy = new Date().getFullYear();
       anioSel.innerHTML = '';
-      for (let y = currentYear - 2; y <= currentYear + 2; y++) {
-        const opt = document.createElement('option');
-        opt.value = String(y);
-        opt.textContent = String(y);
-        anioSel.appendChild(opt);
+      for (let y = cy - 2; y <= cy + 2; y++) {
+        anioSel.innerHTML += `<option value="${y}">${y}</option>`;
       }
     }
 
-    function setDateSelectsFromISO(isoDateStr) {
+    function setDateSelectsFromISO(isoStr) {
       initDateSelectsUI();
-      const norm = normalizeDateString(isoDateStr);
-      const parts = norm.split('-');
-      const yyyy = parts[0];
-      const mm = parts[1];
-      const dd = parts[2];
-
-      const diaSel = document.getElementById('formDia');
-      const mesSel = document.getElementById('formMes');
+      const [yyyy, mm, dd] = normalizeDateString(isoStr).split('-');
       const anioSel = document.getElementById('formAnio');
-
-      if (anioSel) {
-        if (![...anioSel.options].some(o => o.value === yyyy)) {
-          const opt = document.createElement('option');
-          opt.value = yyyy;
-          opt.textContent = yyyy;
-          anioSel.appendChild(opt);
-        }
-        anioSel.value = yyyy;
+      if (![...anioSel.options].some(o => o.value === yyyy)) {
+        anioSel.innerHTML += `<option value="${yyyy}">${yyyy}</option>`;
       }
-      if (mesSel) mesSel.value = mm;
-      if (diaSel) diaSel.value = dd;
-      document.getElementById('formFecha').value = `${yyyy}-${mm}-${dd}`;
+      anioSel.value = yyyy;
+      document.getElementById('formMes').value = mm;
+      document.getElementById('formDia').value = dd;
+      clampDayToMonth();
     }
 
-    function syncDateSelectsToHidden() {
-      const anio = document.getElementById('formAnio').value;
-      const mes = document.getElementById('formMes').value;
-      let dia = parseInt(document.getElementById('formDia').value, 10) || 1;
-
-      const maxDaysInMonth = new Date(parseInt(anio, 10), parseInt(mes, 10), 0).getDate();
-      if (dia > maxDaysInMonth) {
-        dia = maxDaysInMonth;
-        document.getElementById('formDia').value = String(dia).padStart(2, '0');
-      }
-
-      const ddStr = String(dia).padStart(2, '0');
-      document.getElementById('formFecha').value = `${anio}-${mes}-${ddStr}`;
+    function clampDayToMonth() {
+      const y = parseInt(document.getElementById('formAnio').value, 10);
+      const m = parseInt(document.getElementById('formMes').value, 10);
+      const maxD = new Date(y, m, 0).getDate();
+      const diaSel = document.getElementById('formDia');
+      if (parseInt(diaSel.value, 10) > maxD) diaSel.value = String(maxD).padStart(2, '0');
     }
 
-    const sampleExpenses = [
-      {
-        id: '101',
-        fecha: getLocalTodayStr(),
-        concepto: 'Supermercado Mercadona',
-        importe: 42.85,
-        quien: 'David',
-        categoria: 'Comida / Super',
-        notas: 'Compra semanal de alimentos',
-        receiptImage: null
-      },
-      {
-        id: '102',
-        fecha: getLocalTodayStr(),
-        concepto: 'Gasolinera Repsol',
-        importe: 60.10,
-        quien: 'Marta',
-        categoria: 'Transporte',
-        notas: 'Repostaje coche',
-        receiptImage: null
-      },
-      {
-        id: '103',
-        fecha: getLocalTodayStr(),
-        concepto: 'Restaurante El Portón',
-        importe: 78.50,
-        quien: 'Marco',
-        categoria: 'Ocio',
-        notas: 'Almuerzo familiar',
-        receiptImage: null
-      }
-    ];
-
+    // --- Device Auto-Detection ---
     function detectDeviceUser() {
-      const ua = (navigator.userAgent || navigator.vendor || window.opera || '').toLowerCase();
+      const ua = (navigator.userAgent || '').toLowerCase();
       const platform = (navigator.platform || '').toLowerCase();
       const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      const screenWidth = window.screen ? window.screen.width : window.innerWidth;
-      const screenHeight = window.screen ? window.screen.height : window.innerHeight;
-      const minDimension = Math.min(screenWidth, screenHeight);
+      const minDim = Math.min(window.screen.width || window.innerWidth, window.screen.height || window.innerHeight);
 
       if (localStorage.getItem(THIS_PHONE_IS_DAVID_KEY) === 'true') {
-        return {
-          user: 'David',
-          label: 'Móvil de David',
-          icon: 'fa-mobile-screen',
-          details: 'Teléfono fijado como David'
-        };
+        return { user: 'David', label: 'Móvil David' };
       }
-
-      const isAppleMobile = /iphone|ipad|ipod/.test(ua) || (platform.includes('mac') && navigator.maxTouchPoints > 1);
-      if (isAppleMobile) {
-        return {
-          user: 'Marta',
-          label: 'Apple (Marta)',
-          icon: 'fa-apple-whole',
-          details: 'Dispositivo Apple iOS detectado'
-        };
+      if (/iphone|ipad|ipod/.test(ua) || (platform.includes('mac') && navigator.maxTouchPoints > 1)) {
+        return { user: 'Marta', label: 'Apple (Marta)' };
       }
-
-      const isSamsung = /samsung|sm-a|sec-/.test(ua);
-      const isA36 = /sm-a366|a366|galaxy a36|sm-a36/.test(ua);
-      if (isA36 || (isSamsung && ua.includes('a36'))) {
-        return {
-          user: 'Marco',
-          label: 'Samsung A36 (Marco)',
-          icon: 'fa-mobile-screen-button',
-          details: 'Samsung Galaxy A36 detectado'
-        };
+      if (/sm-a366|a366|galaxy a36|sm-a36/.test(ua) || (/samsung/.test(ua) && ua.includes('a36'))) {
+        return { user: 'Marco', label: 'Samsung A36' };
       }
-
-      const isXiaomi = /xiaomi|redmi|poco|mi pad|m2105|22081212/.test(ua);
-      const isTabletScreen = minDimension >= 600 && isTouch;
-      if (isXiaomi || (isTabletScreen && /android/.test(ua))) {
-        return {
-          user: 'Jaime',
-          label: 'Tablet Xiaomi (Jaime)',
-          icon: 'fa-tablet-screen-button',
-          details: 'Tablet Xiaomi / Android detectada'
-        };
+      if (/xiaomi|redmi|poco|mi pad/.test(ua) || (minDim >= 600 && isTouch && /android/.test(ua))) {
+        return { user: 'Jaime', label: 'Tablet Xiaomi' };
       }
-
-      return {
-        user: 'Dolores',
-        label: 'Dolores (General)',
-        icon: 'fa-laptop',
-        details: 'Dispositivo estándar asignado a Dolores'
-      };
-    }
-
-    function loadStoredExpenses() {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const key of LEGACY_KEYS) {
-          const legacy = localStorage.getItem(key);
-          if (legacy) {
-            raw = legacy;
-            break;
-          }
-        }
-      }
-
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return parsed.map(item => ({
-              id: String(item.id || Date.now() + Math.random()),
-              fecha: normalizeDateString(item.fecha),
-              concepto: String(item.concepto || 'Gasto sin título'),
-              importe: parseFlexibleAmount(item.importe) || 0,
-              quien: TEAM_MEMBERS.includes(item.quien) ? item.quien : 'David',
-              categoria: String(item.categoria || 'Otros'),
-              notas: String(item.notas || ''),
-              receiptImage: item.receiptImage || null
-            }));
-          }
-        } catch (err) {
-          console.error('Error cargando gastos locales:', err);
-        }
-      }
-
-      return sampleExpenses;
-    }
-
-    window.onload = function() {
-      initDateSelectsUI();
-      expenses = loadStoredExpenses();
-      saveExpenses();
-
-      selectedMonth = getLocalCurrentYearMonth();
-
-      detectedDeviceSummary = detectDeviceUser();
-      const savedUser = localStorage.getItem(ACTIVE_USER_KEY);
-      activeUser = savedUser || detectedDeviceSummary.user;
-
-      document.getElementById('userSelector').value = activeUser;
-      document.getElementById('personFilter').value = activeUser === 'ALL' ? 'ALL' : activeUser;
-
-      updateDeviceIndicatorUI();
-      updateCloudStatusUI();
-      initMonthPicker();
-      renderExpenses();
-
-      if (googleScriptUrl) {
-        syncWithGoogleSheets(false);
-      }
-    };
-
-    function updateDeviceIndicatorUI() {
-      const label = document.getElementById('deviceDetectedLabel');
-      const icon = document.getElementById('deviceIcon');
-      const debugName = document.getElementById('debugDeviceName');
-      const debugMatch = document.getElementById('debugDeviceMatch');
-      const subtitle = document.getElementById('headerSubtitle');
-
-      if (label && icon) {
-        label.textContent = detectedDeviceSummary.label;
-        icon.className = `fa-solid ${detectedDeviceSummary.icon}`;
-      }
-      if (debugName) debugName.textContent = navigator.userAgent;
-      if (debugMatch) debugMatch.textContent = `Asignado por regla a: ${detectedDeviceSummary.user} (${detectedDeviceSummary.details})`;
-      if (subtitle) {
-        subtitle.textContent = (activeUser === 'ALL') ? 'Viendo gastos de TODOS' : `Viendo gastos de ${activeUser}`;
-      }
+      return { user: 'Dolores', label: 'General (Dolores)' };
     }
 
     function markCurrentDeviceAsDavid() {
       localStorage.setItem(THIS_PHONE_IS_DAVID_KEY, 'true');
-      detectedDeviceSummary = {
-        user: 'David',
-        label: 'Móvil de David',
-        icon: 'fa-mobile-screen',
-        details: 'Este teléfono fijado como David'
-      };
+      detectedDeviceSummary = { user: 'David', label: 'Móvil David' };
       changeActiveUser('David');
-      updateDeviceIndicatorUI();
-      closeModal('deviceInfoModal');
-      showToast('Este móvil ha quedado fijado como David', 'success');
+      updateDeviceUI();
+      closeModal('cloudModal');
+      showToast('Teléfono fijado como David', 'success');
     }
 
-    function changeActiveUser(userName) {
-      activeUser = userName;
-      localStorage.setItem(ACTIVE_USER_KEY, userName);
-      document.getElementById('userSelector').value = userName;
-      document.getElementById('personFilter').value = (userName === 'ALL') ? 'ALL' : userName;
-      updateDeviceIndicatorUI();
+    function updateDeviceUI() {
+      document.getElementById('deviceDetectedLabel').textContent = detectedDeviceSummary.label;
+      const dm = document.getElementById('debugDeviceMatch');
+      if (dm) dm.textContent = `Asignado a ${detectedDeviceSummary.user}`;
+    }
+
+    // --- Storage ---
+    function loadData() {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          if (localStorage.getItem(k)) { raw = localStorage.getItem(k); break; }
+        }
+      }
+      try {
+        const parsed = raw ? JSON.parse(raw) : [];
+        expenses = Array.isArray(parsed) ? parsed.map(e => ({
+          id: String(e.id || Date.now() + Math.random()),
+          fecha: normalizeDateString(e.fecha),
+          concepto: String(e.concepto || 'Sin concepto'),
+          importe: parseFlexibleAmount(e.importe) || 0,
+          quien: TEAM_MEMBERS.includes(e.quien) ? e.quien : 'David',
+          categoria: CATEGORIES.includes(e.categoria) ? e.categoria : 'Otros',
+          notas: String(e.notas || ''),
+          receiptImage: e.receiptImage || null,
+          updatedAt: e.updatedAt || Date.now()
+        })) : [];
+      } catch { expenses = []; }
+
+      try {
+        const del = JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
+        deletedIds = Array.isArray(del) ? del.map(String) : [];
+      } catch { deletedIds = []; }
+
+      try {
+        const b = JSON.parse(localStorage.getItem(BUDGETS_KEY) || '{}');
+        budgets = { global: Number(b.global) || 0, categories: b.categories || {} };
+      } catch { budgets = { global: 0, categories: {} }; }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds));
+    }
+
+    // --- Init ---
+    window.onload = function() {
+      document.querySelectorAll('.app-version-badge, .app-version-text').forEach(el => el.textContent = APP_VERSION);
+      initTheme();
+      initDateSelectsUI();
+      loadData();
+
+      selectedMonth = getLocalCurrentYearMonth();
+      detectedDeviceSummary = detectDeviceUser();
+      activeUser = localStorage.getItem(ACTIVE_USER_KEY) || detectedDeviceSummary.user;
+
+      document.getElementById('userSelector').value = activeUser;
+      updateDeviceUI();
+      updateCloudStatusUI();
+      initMonthPicker();
+      renderExpenses();
+
+      if (googleScriptUrl) syncWithGoogleSheets(false);
+    };
+
+    // --- Navigation & Filters ---
+    function changeActiveUser(user) {
+      activeUser = user;
+      localStorage.setItem(ACTIVE_USER_KEY, user);
+      document.getElementById('userSelector').value = user;
+      clearSelection();
       renderExpenses();
     }
 
-    function onPersonFilterChange(val) {
-      activeUser = val;
-      localStorage.setItem(ACTIVE_USER_KEY, val);
-      document.getElementById('userSelector').value = val;
-      updateDeviceIndicatorUI();
+    function setPhotoFilter(mode) {
+      photoFilter = mode;
+      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-emerald-600 text-white transition';
+      const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      document.getElementById('pillPhotoAll').className = mode === 'ALL' ? activeCls : idleCls;
+      document.getElementById('pillPhotoWith').className = mode === 'WITH' ? activeCls : idleCls;
+      document.getElementById('pillPhotoWithout').className = mode === 'WITHOUT' ? activeCls : idleCls;
       renderExpenses();
     }
 
     function resetFilters() {
       document.getElementById('searchInput').value = '';
       document.getElementById('categoryFilter').value = 'ALL';
+      setPhotoFilter('ALL');
       changeActiveUser('ALL');
     }
 
-    function getMonthName(yearMonthStr) {
-      if (!yearMonthStr || yearMonthStr === 'ALL') return 'Histórico Completo';
-      const parts = String(yearMonthStr).split('-');
-      if (parts.length < 2) return yearMonthStr;
-      const year = parseInt(parts[0], 10);
-      const monthIdx = parseInt(parts[1], 10) - 1;
-      if (isNaN(year) || monthIdx < 0 || monthIdx > 11) return yearMonthStr;
-      return `${MONTH_NAMES_ES[monthIdx]} ${year}`;
+    function getMonthName(ym) {
+      if (!ym || ym === 'ALL') return 'Todo el Histórico';
+      const [y, m] = ym.split('-');
+      return `${MONTH_NAMES_ES[parseInt(m, 10) - 1] || m} ${y}`;
     }
 
     function initMonthPicker() {
-      const monthSelector = document.getElementById('monthSelector');
-      if (!monthSelector) return;
+      const sel = document.getElementById('monthSelector');
+      const set = new Set();
+      const cy = new Date().getFullYear();
+      for (let m = 1; m <= 12; m++) set.add(`${cy}-${String(m).padStart(2, '0')}`);
+      expenses.forEach(e => set.add(getYearMonthFromDate(e.fecha)));
+      if (selectedMonth && selectedMonth !== 'ALL') set.add(selectedMonth);
 
-      const monthSet = new Set();
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentYearMonth = getLocalCurrentYearMonth();
-
-      for (let m = 1; m <= 12; m++) {
-        monthSet.add(`${currentYear}-${String(m).padStart(2, '0')}`);
-      }
-      monthSet.add(currentYearMonth);
-
-      expenses.forEach(e => {
-        const ym = getYearMonthFromDate(e.fecha);
-        if (/^\d{4}-\d{2}$/.test(ym)) {
-          monthSet.add(ym);
-        }
-      });
-
-      if (selectedMonth && selectedMonth !== 'ALL' && /^\d{4}-\d{2}$/.test(selectedMonth)) {
-        monthSet.add(selectedMonth);
-      }
-
-      const sortedMonths = Array.from(monthSet).sort().reverse();
-      monthSelector.innerHTML = '';
-
-      const allOpt = document.createElement('option');
-      allOpt.value = 'ALL';
-      allOpt.textContent = '📑 Todo el Histórico (Todos los meses)';
-      if (selectedMonth === 'ALL') allOpt.selected = true;
-      monthSelector.appendChild(allOpt);
-
-      sortedMonths.forEach(ym => {
+      const sorted = Array.from(set).sort().reverse();
+      sel.innerHTML = `<option value="ALL">📑 Todo el Histórico (${expenses.length})</option>`;
+      sorted.forEach(ym => {
+        const count = expenses.filter(e => getYearMonthFromDate(e.fecha) === ym).length;
         const opt = document.createElement('option');
         opt.value = ym;
-        const countInMonth = expenses.filter(e => getYearMonthFromDate(e.fecha) === ym).length;
-        opt.textContent = countInMonth > 0 ? `${getMonthName(ym)} (${countInMonth})` : getMonthName(ym);
-        if (ym === selectedMonth) opt.selected = true;
-        monthSelector.appendChild(opt);
+        opt.textContent = count > 0 ? `${getMonthName(ym)} (${count})` : getMonthName(ym);
+        sel.appendChild(opt);
       });
-
-      if (!selectedMonth) {
-        selectedMonth = currentYearMonth;
-      }
-      monthSelector.value = selectedMonth;
+      sel.value = selectedMonth || getLocalCurrentYearMonth();
     }
 
     function changeSelectedMonth(ym) {
       selectedMonth = ym;
+      clearSelection();
       renderExpenses();
     }
 
     function goToCurrentMonth() {
       selectedMonth = getLocalCurrentYearMonth();
       initMonthPicker();
+      clearSelection();
       renderExpenses();
     }
 
-    function navigateMonth(direction) {
+    function navigateMonth(dir) {
       if (selectedMonth === 'ALL') {
         selectedMonth = getLocalCurrentYearMonth();
       } else {
-        const parts = selectedMonth.split('-');
-        const year = parseInt(parts[0], 10);
-        const month = parseInt(parts[1], 10) - 1;
-        const date = new Date(year, month + direction, 15, 12, 0, 0);
-        selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const [y, m] = selectedMonth.split('-').map(Number);
+        const d = new Date(y, m - 1 + dir, 15, 12, 0, 0);
+        selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       }
       initMonthPicker();
+      clearSelection();
       renderExpenses();
     }
 
-    function renderExpenses() {
+    function getFilteredExpenses() {
       const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const personFilter = document.getElementById('personFilter').value;
-      const categoryFilter = document.getElementById('categoryFilter').value;
+      const cat = document.getElementById('categoryFilter').value;
+      return expenses.filter(e => {
+        if (selectedMonth !== 'ALL' && getYearMonthFromDate(e.fecha) !== selectedMonth) return false;
+        if (activeUser !== 'ALL' && e.quien !== activeUser) return false;
+        if (cat !== 'ALL' && e.categoria !== cat) return false;
+        if (photoFilter === 'WITH' && !e.receiptImage) return false;
+        if (photoFilter === 'WITHOUT' && e.receiptImage) return false;
+        if (search && !`${e.concepto} ${e.quien} ${e.notas} ${e.categoria}`.toLowerCase().includes(search)) return false;
+        return true;
+      }).sort((a, b) => normalizeDateString(b.fecha).localeCompare(normalizeDateString(a.fecha)) || (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
 
-      const filtered = expenses.filter(exp => {
-        const expYM = getYearMonthFromDate(exp.fecha);
-        const matchMonth = (selectedMonth === 'ALL') || (expYM === selectedMonth);
-        const matchPerson = (personFilter === 'ALL') || (exp.quien === personFilter);
-        const matchCat = (categoryFilter === 'ALL') || (exp.categoria === categoryFilter);
-        const matchSearch = !search ||
-          (exp.concepto && exp.concepto.toLowerCase().includes(search)) ||
-          (exp.quien && exp.quien.toLowerCase().includes(search)) ||
-          (exp.notas && exp.notas.toLowerCase().includes(search));
-        return matchMonth && matchPerson && matchCat && matchSearch;
-      });
+    // --- Render List, Summary, Budget & Chart ---
+    function renderExpenses() {
+      const filtered = getFilteredExpenses();
+      const monthAll = expenses.filter(e => selectedMonth === 'ALL' || getYearMonthFromDate(e.fecha) === selectedMonth);
+      const visibleTotal = filtered.reduce((s, e) => s + (Number(e.importe) || 0), 0);
+      const monthAllTotal = monthAll.reduce((s, e) => s + (Number(e.importe) || 0), 0);
 
-      const monthAllUsersTotal = expenses
-        .filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth))
-        .reduce((sum, item) => sum + (Number(item.importe) || 0), 0);
-
-      const visibleTotal = filtered.reduce((sum, item) => sum + (Number(item.importe) || 0), 0);
-
-      const monthTitle = (selectedMonth === 'ALL') ? 'Histórico' : getMonthName(selectedMonth);
-      const userTitle = (personFilter === 'ALL') ? 'Todos' : personFilter;
-
-      document.getElementById('totalCardLabel').textContent = `${monthTitle} • ${userTitle}`;
+      document.getElementById('totalCardLabel').textContent = `${selectedMonth === 'ALL' ? 'Histórico' : getMonthName(selectedMonth)} • ${activeUser === 'ALL' ? 'Todos' : activeUser}`;
       document.getElementById('totalExpenseAmount').textContent = formatCurrency(visibleTotal);
       document.getElementById('receiptCount').textContent = `${filtered.length} gasto${filtered.length === 1 ? '' : 's'}`;
-      document.getElementById('historicalLabel').textContent = (selectedMonth === 'ALL') ? 'Total Histórico (5 usuarios)' : `Total ${getMonthName(selectedMonth)} (5 usuarios)`;
-      document.getElementById('historicalTotal').textContent = formatCurrency(monthAllUsersTotal);
-      document.getElementById('filteredBadge').textContent = `${filtered.length} visible${filtered.length === 1 ? '' : 's'}`;
+      document.getElementById('historicalTotal').textContent = formatCurrency(monthAllTotal);
+      document.getElementById('filteredBadge').textContent = filtered.length;
+      document.getElementById('showAllUsersBtn').classList.toggle('hidden', activeUser === 'ALL');
 
-      const showAllUsersBtn = document.getElementById('showAllUsersBtn');
-      if (showAllUsersBtn) {
-        if (personFilter !== 'ALL') {
-          showAllUsersBtn.classList.remove('hidden');
-        } else {
-          showAllUsersBtn.classList.add('hidden');
-        }
+      // Budget progress bar
+      const bLabel = document.getElementById('budgetProgressLabel');
+      const bPct = document.getElementById('budgetProgressPct');
+      const bBar = document.getElementById('budgetProgressBar');
+      const activeCat = document.getElementById('categoryFilter').value;
+      const limit = (activeCat !== 'ALL' && budgets.categories[activeCat]) ? budgets.categories[activeCat] : budgets.global;
+
+      if (limit > 0 && selectedMonth !== 'ALL') {
+        const pct = Math.round((visibleTotal / limit) * 100);
+        bLabel.textContent = `Presupuesto${activeCat !== 'ALL' ? ` (${activeCat})` : ''}: ${formatCurrency(visibleTotal)} / ${formatCurrency(limit)}`;
+        bPct.textContent = `${pct}%`;
+        bBar.style.width = `${Math.min(100, pct)}%`;
+        bBar.className = `h-full rounded-full transition-all duration-300 ${pct >= 100 ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-400' : 'bg-emerald-400')}`;
+        bPct.className = `font-bold tabular-nums ${pct >= 100 ? 'text-rose-400' : (pct >= 80 ? 'text-amber-300' : 'text-emerald-300')}`;
+      } else {
+        bLabel.textContent = selectedMonth === 'ALL' ? 'Vista histórica acumulada' : 'Toca Presupuesto para fijar un límite mensual';
+        bPct.textContent = '';
+        bBar.style.width = '0%';
       }
 
-      computeSpenderStats();
+      if (!document.getElementById('chartPanel').classList.contains('hidden')) {
+        renderChart(filtered);
+      }
 
-      const desktopTableBody = document.getElementById('desktopTableBody');
-      const mobileList = document.getElementById('mobileListContainer');
-      const emptyState = document.getElementById('emptyState');
-      const emptyResetBtn = document.getElementById('emptyResetFiltersBtn');
-
-      desktopTableBody.innerHTML = '';
-      mobileList.innerHTML = '';
+      const container = document.getElementById('expenseListContainer');
+      const empty = document.getElementById('emptyState');
+      container.innerHTML = '';
 
       if (filtered.length === 0) {
-        emptyState.classList.remove('hidden');
-        const totalInMonthAnyFilter = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth)).length;
-        if (totalInMonthAnyFilter > 0 && (personFilter !== 'ALL' || categoryFilter !== 'ALL' || search)) {
-          document.getElementById('emptyStateTitle').textContent = `No hay gastos de ${personFilter !== 'ALL' ? personFilter : 'este filtro'} en ${monthTitle}`;
-          document.getElementById('emptyStateDesc').textContent = `Hay ${totalInMonthAnyFilter} gasto(s) de otros miembros en este período. Pulsa "Quitar filtros" para verlos todos.`;
-          emptyResetBtn.classList.remove('hidden');
-        } else {
-          document.getElementById('emptyStateTitle').textContent = `No hay gastos en ${monthTitle}`;
-          document.getElementById('emptyStateDesc').textContent = 'Saca una foto a un ticket o añade un gasto manualmente con el botón +.';
-          emptyResetBtn.classList.add('hidden');
-        }
+        empty.classList.remove('hidden');
+        const hasAnyInMonth = monthAll.length > 0;
+        document.getElementById('emptyStateTitle').textContent = hasAnyInMonth ? 'Sin resultados con estos filtros' : `No hay gastos en ${getMonthName(selectedMonth)}`;
+        document.getElementById('emptyResetFiltersBtn').classList.toggle('hidden', !hasAnyInMonth);
+        updateBulkUI();
         return;
-      } else {
-        emptyState.classList.add('hidden');
       }
-
-      filtered.sort((a, b) => normalizeDateString(b.fecha).localeCompare(normalizeDateString(a.fecha)));
+      empty.classList.add('hidden');
 
       filtered.forEach(exp => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 transition group';
-        tr.innerHTML = `
-          <td class="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">${formatDate(exp.fecha)}</td>
-          <td class="py-3 px-4">
-            <div class="font-bold text-slate-800">${escapeHtml(exp.concepto)}</div>
-            ${exp.notas ? `<div class="text-[11px] text-slate-400 truncate max-w-xs">${escapeHtml(exp.notas)}</div>` : ''}
-          </td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
-              <i class="fa-solid fa-user-circle mr-1 text-slate-400"></i> ${escapeHtml(exp.quien)}
-            </span>
-          </td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${getCategoryBadgeStyle(exp.categoria)}">
-              ${escapeHtml(exp.categoria || 'Otros')}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-right font-extrabold text-slate-900 whitespace-nowrap">
-            ${formatCurrency(exp.importe)}
-          </td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            ${exp.receiptImage ? `
-              <button type="button" onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 hover:text-emerald-700 font-medium text-xs inline-flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
-                <i class="fa-solid fa-receipt"></i> Ver foto
-              </button>
-            ` : `<span class="text-slate-300 text-xs">Sin ticket</span>`}
-          </td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <div class="inline-flex items-center space-x-1">
-              <button type="button" onclick="editExpense('${exp.id}')" title="Editar" class="w-7 h-7 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition flex items-center justify-center">
-                <i class="fa-solid fa-pen text-xs"></i>
-              </button>
-              <button type="button" onclick="deleteExpense('${exp.id}')" title="Eliminar" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center">
-                <i class="fa-solid fa-trash text-xs"></i>
-              </button>
-            </div>
-          </td>
-        `;
-        desktopTableBody.appendChild(tr);
+        const uColor = USER_COLORS[exp.quien] || USER_COLORS.David;
+        const isChecked = selectedIds.has(String(exp.id));
+        const [, mm, dd] = normalizeDateString(exp.fecha).split('-');
 
-        const card = document.createElement('div');
-        card.className = 'p-4 hover:bg-slate-50/50 active:bg-slate-100 transition flex items-center justify-between gap-3';
-        card.innerHTML = `
-          <div class="flex items-center space-x-3 min-w-0">
-            <div class="w-10 h-10 rounded-2xl flex-shrink-0 flex items-center justify-center ${getCategoryIconBox(exp.categoria)}">
-              <i class="${getCategoryIcon(exp.categoria)} text-sm"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-xs font-bold text-slate-900 truncate leading-tight">${escapeHtml(exp.concepto)}</h4>
-              <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                <span>${formatDate(exp.fecha)}</span>
-                <span>•</span>
-                <span class="font-semibold text-slate-700">${escapeHtml(exp.quien)}</span>
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative overflow-hidden bg-slate-100 dark:bg-slate-950';
+        wrapper.innerHTML = `
+          <div class="absolute inset-0 flex items-center justify-between px-4 text-xs font-bold pointer-events-none">
+            <span class="text-emerald-600"><i class="fa-solid fa-pen mr-1"></i>Editar</span>
+            <span class="text-rose-600">Borrar<i class="fa-solid fa-trash ml-1"></i></span>
+          </div>
+          <div class="swipe-row relative bg-white dark:bg-slate-900 px-2.5 py-2 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60" data-id="${exp.id}">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectOne('${exp.id}', this.checked)" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 flex-shrink-0">
+              <span class="text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500 tabular-nums flex-shrink-0">${dd}/${mm}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">${escapeHtml(exp.concepto)}</div>
+                <div class="flex items-center gap-1 mt-0.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${uColor.bg} ${uColor.text}">${escapeHtml(exp.quien)}</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 truncate max-w-[110px]">${escapeHtml(exp.categoria)}</span>
+                </div>
               </div>
-              ${exp.notas ? `<p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(exp.notas)}</p>` : ''}
             </div>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <div class="text-sm font-extrabold text-slate-900">${formatCurrency(exp.importe)}</div>
-            <div class="flex items-center justify-end space-x-1.5 mt-1">
-              ${exp.receiptImage ? `
-                <button type="button" onclick="viewReceiptImage('${exp.id}')" class="text-emerald-600 p-1 hover:scale-110 transition">
-                  <i class="fa-solid fa-receipt text-xs"></i>
-                </button>
-              ` : ''}
-              <button type="button" onclick="editExpense('${exp.id}')" class="text-slate-400 hover:text-slate-700 p-1">
-                <i class="fa-solid fa-pen text-xs"></i>
-              </button>
-              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-300 hover:text-rose-500 p-1">
-                <i class="fa-solid fa-trash text-xs"></i>
-              </button>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">${formatCurrency(exp.importe)}</span>
+              ${exp.receiptImage ? `<button type="button" onclick="viewReceiptImage('${exp.id}')" title="Ver foto" class="w-6 h-6 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 flex items-center justify-center"><i class="fa-solid fa-image text-[11px]"></i></button>` : ''}
+              <button type="button" onclick="editExpense('${exp.id}')" title="Editar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+              <button type="button" onclick="requestDeleteSingle('${exp.id}')" title="Borrar" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
             </div>
           </div>
         `;
-        mobileList.appendChild(card);
+        const row = wrapper.querySelector('.swipe-row');
+        attachSwipeHandlers(row, exp.id);
+        container.appendChild(wrapper);
+      });
+
+      updateBulkUI();
+    }
+
+    // --- Touch Swipe Gestures (Left: Delete, Right: Edit) ---
+    function attachSwipeHandlers(el, id) {
+      let startX = 0, startY = 0, dx = 0, swiping = false;
+      el.addEventListener('touchstart', e => {
+        if (e.target.closest('button, input')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        swiping = true;
+        el.style.transition = 'none';
+      }, { passive: true });
+
+      el.addEventListener('touchmove', e => {
+        if (!swiping) return;
+        const curX = e.touches[0].clientX - startX;
+        const curY = e.touches[0].clientY - startY;
+        if (Math.abs(curY) > Math.abs(curX) && Math.abs(dx) < 10) { swiping = false; return; }
+        dx = Math.max(-95, Math.min(95, curX));
+        el.style.transform = `translateX(${dx}px)`;
+      }, { passive: true });
+
+      el.addEventListener('touchend', () => {
+        if (!swiping) return;
+        swiping = false;
+        el.style.transition = 'transform 0.18s ease-out';
+        el.style.transform = 'translateX(0px)';
+        if (dx <= -65) requestDeleteSingle(id);
+        else if (dx >= 65) editExpense(id);
       });
     }
 
-    function computeSpenderStats() {
-      const monthExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth));
-      
-      if (monthExpenses.length === 0) {
-        document.getElementById('topSpenderName').textContent = 'Sin datos';
-        document.getElementById('topSpenderAmount').textContent = '0,00 €';
-        document.getElementById('topSpenderPct').textContent = '0% del mes';
-        return;
-      }
+    // --- Multi-Select & Bulk Actions ---
+    function toggleSelectOne(id, checked) {
+      if (checked) selectedIds.add(String(id));
+      else selectedIds.delete(String(id));
+      updateBulkUI();
+    }
 
-      const spendByPerson = {};
-      let total = 0;
-      monthExpenses.forEach(e => {
-        const val = Number(e.importe) || 0;
-        total += val;
-        spendByPerson[e.quien] = (spendByPerson[e.quien] || 0) + val;
-      });
+    function toggleSelectAll(checked) {
+      const visible = getFilteredExpenses();
+      visible.forEach(e => checked ? selectedIds.add(String(e.id)) : selectedIds.delete(String(e.id)));
+      renderExpenses();
+    }
 
-      let topPerson = '';
-      let topAmount = -1;
-      for (const p in spendByPerson) {
-        if (spendByPerson[p] > topAmount) {
-          topAmount = spendByPerson[p];
-          topPerson = p;
+    function clearSelection() {
+      selectedIds.clear();
+      const sa = document.getElementById('selectAllCheckbox');
+      if (sa) sa.checked = false;
+      updateBulkUI();
+      document.querySelectorAll('#expenseListContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+    }
+
+    function updateBulkUI() {
+      const bar = document.getElementById('bulkActionBar');
+      const count = selectedIds.size;
+      document.getElementById('bulkSelectedCount').textContent = count;
+      bar.classList.toggle('hidden', count === 0);
+      const visible = getFilteredExpenses();
+      const sa = document.getElementById('selectAllCheckbox');
+      if (sa) sa.checked = visible.length > 0 && visible.every(e => selectedIds.has(String(e.id)));
+    }
+
+    function openBulkModal(mode) {
+      bulkModalMode = mode;
+      const sel = document.getElementById('bulkModalSelect');
+      document.getElementById('bulkModalTitle').textContent = mode === 'category' ? `Cambiar categoría (${selectedIds.size})` : `Cambiar persona (${selectedIds.size})`;
+      const items = mode === 'category' ? CATEGORIES : TEAM_MEMBERS;
+      sel.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join('');
+      openModal('bulkModal');
+    }
+
+    function applyBulkReassign() {
+      const val = document.getElementById('bulkModalSelect').value;
+      const now = Date.now();
+      expenses.forEach(e => {
+        if (selectedIds.has(String(e.id))) {
+          if (bulkModalMode === 'category') e.categoria = val;
+          else e.quien = val;
+          e.updatedAt = now;
         }
-      }
-
-      const pct = total > 0 ? Math.round((topAmount / total) * 100) : 0;
-      document.getElementById('topSpenderName').textContent = topPerson || 'Sin datos';
-      document.getElementById('topSpenderAmount').textContent = formatCurrency(topAmount);
-      document.getElementById('topSpenderPct').textContent = `${pct}% del total del mes`;
+      });
+      saveData();
+      closeModal('bulkModal');
+      clearSelection();
+      renderExpenses();
+      showToast('Gastos actualizados en lote', 'success');
+      if (googleScriptUrl) syncWithGoogleSheets(false);
     }
 
-    function handleFormSubmit(event) {
-      event.preventDefault();
+    // --- Delete Single & Bulk ---
+    function requestDeleteSingle(id) {
+      const target = expenses.find(e => String(e.id) === String(id));
+      if (!target) return;
+      pendingDeleteMode = 'single';
+      pendingDeleteId = String(id);
+      document.getElementById('deleteConfirmTitle').textContent = '¿Eliminar este gasto?';
+      document.getElementById('deleteConfirmDesc').textContent = `"${target.concepto}" por ${formatCurrency(target.importe)}`;
+      openModal('deleteConfirmModal');
+    }
 
-      const anioSel = document.getElementById('formAnio');
-      const mesSel = document.getElementById('formMes');
-      const diaSel = document.getElementById('formDia');
+    function requestBulkDelete() {
+      if (selectedIds.size === 0) return;
+      pendingDeleteMode = 'bulk';
+      document.getElementById('deleteConfirmTitle').textContent = `¿Eliminar ${selectedIds.size} gastos?`;
+      document.getElementById('deleteConfirmDesc').textContent = 'Se eliminarán permanentemente de la lista y de la nube.';
+      openModal('deleteConfirmModal');
+    }
 
-      const now = new Date();
-      const anio = (anioSel && anioSel.value) ? String(anioSel.value) : String(now.getFullYear());
-      const mes = (mesSel && mesSel.value) ? String(mesSel.value).padStart(2, '0') : String(now.getMonth() + 1).padStart(2, '0');
-      let diaNum = (diaSel && diaSel.value) ? parseInt(diaSel.value, 10) : now.getDate();
-      const maxDaysInMonth = new Date(parseInt(anio, 10), parseInt(mes, 10), 0).getDate();
-      if (isNaN(diaNum) || diaNum < 1) diaNum = 1;
-      if (diaNum > maxDaysInMonth) diaNum = maxDaysInMonth;
-      const dia = String(diaNum).padStart(2, '0');
-      const fecha = `${anio}-${mes}-${dia}`;
-      document.getElementById('formFecha').value = fecha;
+    function confirmDeleteAction() {
+      if (pendingDeleteMode === 'single' && pendingDeleteId) {
+        expenses = expenses.filter(e => String(e.id) !== pendingDeleteId);
+        if (!deletedIds.includes(pendingDeleteId)) deletedIds.push(pendingDeleteId);
+        selectedIds.delete(pendingDeleteId);
+      } else if (pendingDeleteMode === 'bulk') {
+        selectedIds.forEach(id => {
+          if (!deletedIds.includes(String(id))) deletedIds.push(String(id));
+        });
+        expenses = expenses.filter(e => !selectedIds.has(String(e.id)));
+        selectedIds.clear();
+      }
+      saveData();
+      closeModal('deleteConfirmModal');
+      initMonthPicker();
+      renderExpenses();
+      showToast('Eliminado correctamente', 'info');
+      if (googleScriptUrl) syncWithGoogleSheets(false);
+    }
 
+    // --- Chart.js Donut ---
+    function toggleChartPanel() {
+      const panel = document.getElementById('chartPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) renderChart();
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode;
+      document.getElementById('btnChartCat').className = mode === 'category' ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+      document.getElementById('btnChartPerson').className = mode === 'person' ? 'px-2.5 py-1 rounded-lg bg-emerald-500 text-white transition' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition';
+      renderChart();
+    }
+
+    function renderChart(list = null) {
+      const dataList = list || getFilteredExpenses();
+      const map = {};
+      dataList.forEach(e => {
+        const key = chartMode === 'category' ? e.categoria : e.quien;
+        map[key] = (map[key] || 0) + (Number(e.importe) || 0);
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      const labels = entries.map(([k]) => k);
+      const values = entries.map(([, v]) => Math.round(v * 100) / 100);
+      const colors = labels.map(l => chartMode === 'category' ? (CATEGORY_COLORS[l] || '#64748b') : (USER_COLORS[l]?.hex || '#10b981'));
+
+      const ctx = document.getElementById('monthlyDonutChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }] },
+        options: { cutout: '68%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const leg = document.getElementById('chartLegendContainer');
+      leg.innerHTML = entries.length === 0
+        ? '<p class="text-slate-400 text-center">Sin datos para graficar</p>'
+        : entries.map(([k, v], i) => `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[i]}"></span>
+              <span class="truncate text-slate-200 font-medium">${escapeHtml(k)}</span>
+            </div>
+            <span class="font-bold tabular-nums text-white flex-shrink-0">${formatCurrency(v)} <span class="text-slate-400 font-normal">(${total ? Math.round(v / total * 100) : 0}%)</span></span>
+          </div>
+        `).join('');
+    }
+
+    // --- Budgets Modal ---
+    function populateBudgetsModal() {
+      document.getElementById('budgetGlobalInput').value = budgets.global ? String(budgets.global).replace('.', ',') : '';
+      const box = document.getElementById('categoryBudgetsInputs');
+      box.innerHTML = CATEGORIES.map(cat => `
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5 truncate">${cat}</label>
+          <input type="text" inputmode="decimal" data-cat="${cat}" value="${budgets.categories[cat] ? String(budgets.categories[cat]).replace('.', ',') : ''}" placeholder="0" class="cat-budget-input w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold tabular-nums">
+        </div>
+      `).join('');
+    }
+
+    function saveBudgets(e) {
+      e.preventDefault();
+      budgets.global = parseFlexibleAmount(document.getElementById('budgetGlobalInput').value) || 0;
+      budgets.categories = {};
+      document.querySelectorAll('.cat-budget-input').forEach(inp => {
+        const v = parseFlexibleAmount(inp.value);
+        if (!isNaN(v) && v > 0) budgets.categories[inp.dataset.cat] = v;
+      });
+      localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgets));
+      closeModal('budgetModal');
+      renderExpenses();
+      showToast('Presupuestos guardados', 'success');
+    }
+
+    // --- Add / Edit Expense Form ---
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      clampDayToMonth();
+      const fecha = `${document.getElementById('formAnio').value}-${document.getElementById('formMes').value}-${document.getElementById('formDia').value}`;
       const id = document.getElementById('expenseId').value;
       const concepto = document.getElementById('formConcepto').value.trim();
-      const rawImporte = document.getElementById('formImporte').value;
-      const importe = parseFlexibleAmount(rawImporte);
+      const importe = parseFlexibleAmount(document.getElementById('formImporte').value);
       const quien = document.getElementById('formQuien').value;
       const categoria = document.getElementById('formCategoria').value;
       const notas = document.getElementById('formNotas').value.trim();
 
-      if (!concepto) {
-        showToast('Escribe un concepto o establecimiento', 'error');
-        document.getElementById('formConcepto').focus();
-        return;
-      }
+      if (!concepto) { showToast('Introduce un concepto', 'error'); document.getElementById('formConcepto').focus(); return; }
+      if (isNaN(importe) || importe <= 0) { showToast('Introduce un importe válido (ej: 12,50)', 'error'); document.getElementById('formImporte').focus(); return; }
 
-      if (isNaN(importe) || importe <= 0) {
-        showToast('Introduce un importe válido (ej: 12,50 o 12.50)', 'error');
-        document.getElementById('formImporte').focus();
-        return;
-      }
-
-      const expenseYearMonth = fecha.slice(0, 7);
-
+      const now = Date.now();
       if (id) {
-        const index = expenses.findIndex(e => e.id === id);
-        if (index !== -1) {
-          expenses[index] = {
-            ...expenses[index],
-            concepto,
-            importe,
-            fecha,
-            quien,
-            categoria,
-            notas,
-            receiptImage: currentReceiptImageBase64 || expenses[index].receiptImage
-          };
-          showToast(`Gasto actualizado (${formatDate(fecha)})`, 'success');
+        const idx = expenses.findIndex(x => String(x.id) === String(id));
+        if (idx !== -1) {
+          expenses[idx] = { ...expenses[idx], concepto, importe, fecha, quien, categoria, notas, receiptImage: currentReceiptImageBase64 || expenses[idx].receiptImage, updatedAt: now };
         }
+        showToast('Gasto actualizado', 'success');
       } else {
-        const newExpense = {
-          id: Date.now().toString(),
-          concepto,
-          importe,
-          fecha,
-          quien,
-          categoria,
-          notas,
-          receiptImage: currentReceiptImageBase64
-        };
-        expenses.unshift(newExpense);
-        showToast(`Guardado ${formatCurrency(importe)} en ${getMonthName(expenseYearMonth)}`, 'success');
+        expenses.unshift({ id: String(now), concepto, importe, fecha, quien, categoria, notas, receiptImage: currentReceiptImageBase64, updatedAt: now });
+        showToast(`Guardado ${formatCurrency(importe)}`, 'success');
       }
 
-      saveExpenses();
-
-      selectedMonth = expenseYearMonth;
+      saveData();
+      selectedMonth = fecha.slice(0, 7);
       document.getElementById('searchInput').value = '';
       document.getElementById('categoryFilter').value = 'ALL';
       if (activeUser !== 'ALL' && activeUser !== quien) {
         activeUser = quien;
         localStorage.setItem(ACTIVE_USER_KEY, quien);
         document.getElementById('userSelector').value = quien;
-        document.getElementById('personFilter').value = quien;
-        updateDeviceIndicatorUI();
-      } else {
-        document.getElementById('personFilter').value = activeUser === 'ALL' ? 'ALL' : quien;
       }
 
       initMonthPicker();
       renderExpenses();
       closeModal('addModal');
-
-      if (googleScriptUrl) {
-        syncWithGoogleSheets(false);
-      }
-    }
-
-    function deleteExpense(id) {
-      const target = expenses.find(e => e.id === id);
-      if (!target) return;
-
-      pendingDeleteId = id;
-      document.getElementById('deleteConfirmDesc').textContent = `Se eliminará "${target.concepto}" por ${formatCurrency(target.importe)}.`;
-      openModal('deleteConfirmModal');
-    }
-
-    function confirmDeleteExpense() {
-      if (!pendingDeleteId) return;
-      expenses = expenses.filter(e => e.id !== pendingDeleteId);
-      pendingDeleteId = null;
-      saveExpenses();
-      initMonthPicker();
-      renderExpenses();
-      closeModal('deleteConfirmModal');
-      showToast('Gasto eliminado', 'info');
-
-      if (googleScriptUrl) {
-        syncWithGoogleSheets(false);
-      }
+      if (googleScriptUrl) syncWithGoogleSheets(false);
     }
 
     function editExpense(id) {
-      const exp = expenses.find(e => e.id === id);
-      if (!exp) return;
-      openModal('addModal', exp);
+      const exp = expenses.find(e => String(e.id) === String(id));
+      if (exp) openModal('addModal', exp);
     }
 
-    function saveExpenses() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
-    }
-
+    // --- OCR Receipt Scanner (Tesseract.js Spanish) ---
     function triggerReceiptScan() {
-      const camera = document.getElementById('cameraInput');
-      camera.value = '';
-      camera.click();
-    }
-
-    function parseReceiptOcrText(rawText) {
-      const lines = rawText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(l => l.length > 1);
-
-      const fullUpper = rawText.toUpperCase();
-
-      const knownMerchants = [
-        { match: /MERCADONA/i, name: 'Mercadona', cat: 'Comida / Super' },
-        { match: /CARREFOUR/i, name: 'Carrefour', cat: 'Comida / Super' },
-        { match: /LIDL/i, name: 'Lidl', cat: 'Comida / Super' },
-        { match: /ALDI/i, name: 'Aldi', cat: 'Comida / Super' },
-        { match: /CONSUM/i, name: 'Consum', cat: 'Comida / Super' },
-        { match: /EROSKI/i, name: 'Eroski', cat: 'Comida / Super' },
-        { match: /ALCAMPO/i, name: 'Alcampo', cat: 'Comida / Super' },
-        { match: /DIA\b|SUPERMERCADOS DIA/i, name: 'Supermercado DIA', cat: 'Comida / Super' },
-        { match: /EL CORTE INGL[EÉ]S|HIPERCOR/i, name: 'El Corte Inglés', cat: 'Comida / Super' },
-        { match: /REPSOL/i, name: 'Gasolinera Repsol', cat: 'Transporte' },
-        { match: /CEPSA/i, name: 'Gasolinera Cepsa', cat: 'Transporte' },
-        { match: /BP\b|BRITISH PETROLEUM/i, name: 'Gasolinera BP', cat: 'Transporte' },
-        { match: /PLENOIL/i, name: 'Gasolinera Plenoil', cat: 'Transporte' },
-        { match: /BALLENOIL/i, name: 'Gasolinera Ballenoil', cat: 'Transporte' },
-        { match: /GALP/i, name: 'Gasolinera Galp', cat: 'Transporte' },
-        { match: /FARMACIA/i, name: 'Farmacia', cat: 'Otros' },
-        { match: /IKEA/i, name: 'IKEA', cat: 'Suministros' },
-        { match: /LEROY MERLIN/i, name: 'Leroy Merlin', cat: 'Suministros' },
-        { match: /DECATHLON/i, name: 'Decathlon', cat: 'Ocio' },
-        { match: /ZARA|INDITEX|PULL&BEAR|STRADIVARIUS|BERSHKA/i, name: 'Tienda Ropa / Inditex', cat: 'Otros' },
-        { match: /BURGER KING|MCDONALD|KFC|TELEPIZZA|DOMINO/i, name: 'Restaurante Comida Rápida', cat: 'Ocio' },
-        { match: /RESTAURANTE|CAFETER[IÍ]A|BAR\b|TABERNA|CERVECER[IÍ]A/i, name: 'Restaurante / Cafetería', cat: 'Ocio' },
-        { match: /HOTEL|HOSTAL|BOOKING|AIRBNB/i, name: 'Alojamiento / Hotel', cat: 'Alojamiento' },
-        { match: /TAXI|UBER|CABIFY|RENFE|METRO|PARKING|APARCAMIENTO/i, name: 'Transporte / Parking', cat: 'Transporte' }
-      ];
-
-      let detectedConcepto = '';
-      let detectedCategory = 'Comida / Super';
-
-      for (const m of knownMerchants) {
-        if (m.match.test(fullUpper)) {
-          detectedConcepto = m.name;
-          detectedCategory = m.cat;
-          break;
-        }
-      }
-
-      if (!detectedConcepto) {
-        for (let i = 0; i < Math.min(lines.length, 6); i++) {
-          const candidate = lines[i].replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s\.\-&]/g, '').trim();
-          if (
-            candidate.length >= 3 &&
-            candidate.length <= 35 &&
-            !/^(CIF|NIF|TEL|TLF|FACTURA|TICKET|SIMPLIFICADA|FECHA|CAJA|IVA|CALLE|AVDA)/i.test(candidate) &&
-            !/^\d+$/.test(candidate)
-          ) {
-            detectedConcepto = candidate;
-            break;
-          }
-        }
-      }
-
-      let detectedFecha = getLocalTodayStr();
-      const dateRegex = /\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](20\d{2}|\d{2})\b/;
-      const isoDateRegex = /\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/;
-
-      const isoMatch = rawText.match(isoDateRegex);
-      const dmyMatch = rawText.match(dateRegex);
-
-      if (isoMatch) {
-        const y = isoMatch[1];
-        const m = String(isoMatch[2]).padStart(2, '0');
-        const d = String(isoMatch[3]).padStart(2, '0');
-        if (parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12 && parseInt(d, 10) >= 1 && parseInt(d, 10) <= 31) {
-          detectedFecha = `${y}-${m}-${d}`;
-        }
-      } else if (dmyMatch) {
-        const d = String(dmyMatch[1]).padStart(2, '0');
-        const m = String(dmyMatch[2]).padStart(2, '0');
-        let y = dmyMatch[3];
-        if (y.length === 2) y = '20' + y;
-        const yearNum = parseInt(y, 10);
-        const monthNum = parseInt(m, 10);
-        const dayNum = parseInt(d, 10);
-        if (yearNum >= 2020 && yearNum <= 2035 && monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
-          detectedFecha = `${y}-${m}-${d}`;
-        }
-      }
-
-      let detectedImporte = null;
-      const totalKeywords = /(TOTAL|IMPORTE|A PAGAR|VENTA|TARJETA|EFECTIVO|SUMA|NETO)/i;
-      const excludeKeywords = /(SUBTOTAL|BASE|IVA|CUOTA|CAMBIO|ENTREGADO|DESCUENTO|AHORRO|PUNTOS|KG|UNID)/i;
-      const amountPattern = /(\d{1,4}[.,]\d{2})\b/g;
-
-      let keywordCandidates = [];
-      let allAmounts = [];
-
-      for (const line of lines) {
-        const matches = [...line.matchAll(amountPattern)];
-        if (matches.length === 0) continue;
-
-        for (const m of matches) {
-          const val = parseFlexibleAmount(m[1]);
-          if (!isNaN(val) && val > 0 && val < 10000) {
-            allAmounts.push(val);
-            if (totalKeywords.test(line) && !excludeKeywords.test(line)) {
-              keywordCandidates.push(val);
-            }
-          }
-        }
-      }
-
-      if (keywordCandidates.length > 0) {
-        detectedImporte = Math.max(...keywordCandidates);
-      } else if (allAmounts.length > 0) {
-        detectedImporte = Math.max(...allAmounts);
-      }
-
-      return {
-        concepto: detectedConcepto || 'Ticket escaneado',
-        importe: detectedImporte ? detectedImporte.toFixed(2).replace('.', ',') : '',
-        fecha: detectedFecha,
-        categoria: detectedCategory
-      };
+      const cam = document.getElementById('cameraInput');
+      cam.value = '';
+      cam.click();
     }
 
     function handleReceiptFile(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-
-      const statusCard = document.getElementById('ocrStatusCard');
-      const statusMsg = document.getElementById('ocrStatusMsg');
-      const progressPct = document.getElementById('ocrProgressPct');
-      const progressBar = document.getElementById('ocrProgressBar');
-
-      statusCard.classList.remove('hidden');
-      statusMsg.textContent = 'Optimizando imagen del recibo...';
-      progressPct.textContent = '10%';
-      progressBar.style.width = '10%';
+      const card = document.getElementById('ocrStatusCard');
+      const msg = document.getElementById('ocrStatusMsg');
+      const pctEl = document.getElementById('ocrProgressPct');
+      const bar = document.getElementById('ocrProgressBar');
+      card.classList.remove('hidden');
+      msg.textContent = 'Optimizando contraste...';
+      pctEl.textContent = '10%';
+      bar.style.width = '10%';
 
       const reader = new FileReader();
-      reader.onload = function(event) {
-        const rawBase64 = event.target.result;
-
-        compressImage(rawBase64, 1200, 0.82, async function(compressedBase64, ocrReadyCanvas) {
-          currentReceiptImageBase64 = compressedBase64;
-
+      reader.onload = ev => {
+        compressAndPreprocess(ev.target.result, 1200, 0.8, async (compressed, ocrCanvas) => {
+          currentReceiptImageBase64 = compressed;
           try {
-            if (typeof Tesseract === 'undefined') {
-              throw new Error('Librería OCR no disponible');
-            }
-
-            statusMsg.textContent = 'Leyendo texto del ticket (español)...';
-            const result = await Tesseract.recognize(
-              ocrReadyCanvas || compressedBase64,
-              'spa',
-              {
-                logger: m => {
-                  if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-                    const pct = Math.max(15, Math.round(m.progress * 100));
-                    progressPct.textContent = `${pct}%`;
-                    progressBar.style.width = `${pct}%`;
-                    statusMsg.textContent = 'Extrayendo importe, fecha y comercio...';
-                  }
+            const res = await Tesseract.recognize(ocrCanvas || compressed, 'spa', {
+              logger: m => {
+                if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                  const p = Math.max(15, Math.round(m.progress * 100));
+                  pctEl.textContent = `${p}%`;
+                  bar.style.width = `${p}%`;
+                  msg.textContent = 'Extrayendo importe y fecha...';
                 }
               }
-            );
-
-            statusCard.classList.add('hidden');
-            const rawText = (result && result.data && result.data.text) ? result.data.text : '';
-            const extracted = parseReceiptOcrText(rawText);
-
-            openModal('addModal', null, {
-              concepto: extracted.concepto,
-              importe: extracted.importe,
-              fecha: extracted.fecha,
-              quien: (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David',
-              categoria: extracted.categoria,
-              receiptImage: compressedBase64,
-              ocrText: rawText.trim()
             });
-
-            if (extracted.importe) {
-              showToast(`Ticket leído: ${extracted.importe} €`, 'success');
-            } else {
-              showToast('Foto adjuntada. Verifica el importe manualmente.', 'info');
-            }
-          } catch (ocrErr) {
-            console.warn('Error en lectura OCR:', ocrErr);
-            statusCard.classList.add('hidden');
-            openModal('addModal', null, {
-              concepto: '',
-              importe: '',
-              fecha: getLocalTodayStr(),
-              quien: (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David',
-              categoria: 'Comida / Super',
-              receiptImage: compressedBase64,
-              ocrText: ''
-            });
-            showToast('Foto adjuntada. Introduce el importe del ticket.', 'info');
+            card.classList.add('hidden');
+            const raw = res?.data?.text || '';
+            const ext = parseOcrText(raw);
+            openModal('addModal', null, { ...ext, receiptImage: compressed, ocrText: raw.trim() });
+            showToast(ext.importe ? `Ticket leído: ${ext.importe} €` : 'Foto adjuntada. Verifica el importe.', 'success');
+          } catch {
+            card.classList.add('hidden');
+            openModal('addModal', null, { concepto: '', importe: '', fecha: getLocalTodayStr(), categoria: 'Comida / Super', receiptImage: compressed, ocrText: '' });
+            showToast('Foto adjuntada. Introduce el importe.', 'info');
           }
         });
       };
       reader.readAsDataURL(file);
     }
 
-    function compressImage(base64Str, maxDim, quality, callback) {
+    function compressAndPreprocess(base64, maxDim, quality, cb) {
       const img = new Image();
-      img.onload = function() {
-        let width = img.width;
-        let height = img.height;
-        if (width > height) {
-          if (width > maxDim) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = c.toDataURL('image/jpeg', quality);
+
+        const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+        const octx = oc.getContext('2d'); octx.drawImage(img, 0, 0, w, h);
+        try {
+          const idata = octx.getImageData(0, 0, w, h);
+          const d = idata.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const v = g > 145 ? Math.min(255, g * 1.15) : Math.max(0, g * 0.8);
+            d[i] = d[i + 1] = d[i + 2] = v;
           }
-        } else {
-          if (height > maxDim) {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
+          octx.putImageData(idata, 0, 0);
+        } catch {}
+        cb(compressed, oc);
+      };
+      img.src = base64;
+    }
+
+    function parseOcrText(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 1);
+      const upper = text.toUpperCase();
+      const merchants = [
+        [/MERCADONA/i, 'Mercadona', 'Comida / Super'], [/CARREFOUR/i, 'Carrefour', 'Comida / Super'],
+        [/LIDL/i, 'Lidl', 'Comida / Super'], [/ALDI/i, 'Aldi', 'Comida / Super'],
+        [/REPSOL/i, 'Repsol', 'Transporte'], [/CEPSA/i, 'Cepsa', 'Transporte'],
+        [/FARMACIA/i, 'Farmacia', 'Otros'], [/RESTAURANTE|BAR\b|CAFE/i, 'Restaurante', 'Ocio']
+      ];
+      let concepto = '', categoria = 'Comida / Super';
+      for (const [rx, name, cat] of merchants) { if (rx.test(upper)) { concepto = name; categoria = cat; break; } }
+      if (!concepto && lines.length) concepto = lines[0].replace(/[^a-zA-ZáéíóúñÑ0-9\s]/g, '').slice(0, 28) || 'Ticket';
+
+      let fecha = getLocalTodayStr();
+      const dmy = text.match(/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](20\d{2}|\d{2})\b/);
+      if (dmy) {
+        const y = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
+        if (+dmy[2] >= 1 && +dmy[2] <= 12 && +dmy[1] >= 1 && +dmy[1] <= 31) fecha = `${y}-${String(dmy[2]).padStart(2, '0')}-${String(dmy[1]).padStart(2, '0')}`;
+      }
+
+      const totals = [], all = [];
+      for (const l of lines) {
+        for (const m of l.matchAll(/(\d{1,4}[.,]\d{2})\b/g)) {
+          const v = parseFlexibleAmount(m[1]);
+          if (v > 0 && v < 10000) {
+            all.push(v);
+            if (/(TOTAL|IMPORTE|PAGAR|TARJETA)/i.test(l) && !/(SUBTOTAL|IVA|CAMBIO|AHORRO)/i.test(l)) totals.push(v);
           }
         }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-
-        const ocrCanvas = document.createElement('canvas');
-        ocrCanvas.width = width;
-        ocrCanvas.height = height;
-        const ocrCtx = ocrCanvas.getContext('2d');
-        ocrCtx.drawImage(img, 0, 0, width, height);
-        try {
-          const imgData = ocrCtx.getImageData(0, 0, width, height);
-          const d = imgData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const contrasted = gray > 145 ? Math.min(255, gray * 1.15) : Math.max(0, gray * 0.8);
-            d[i] = d[i + 1] = d[i + 2] = contrasted;
-          }
-          ocrCtx.putImageData(imgData, 0, 0);
-        } catch (e) {}
-
-        callback(compressedDataUrl, ocrCanvas);
-      };
-      img.src = base64Str;
+      }
+      const amt = totals.length ? Math.max(...totals) : (all.length ? Math.max(...all) : null);
+      return { concepto, categoria, fecha, importe: amt ? amt.toFixed(2).replace('.', ',') : '' };
     }
 
     function removeAttachedReceipt() {
       currentReceiptImageBase64 = null;
       document.getElementById('receiptPreviewBox').classList.add('hidden');
-      document.getElementById('receiptPreviewImg').src = '';
-      const rawBox = document.getElementById('ocrRawTextContainer');
-      if (rawBox) {
-        rawBox.classList.add('hidden');
-        rawBox.textContent = '';
-      }
     }
 
-    function openModal(modalId, expenseToEdit = null, prefillData = null) {
-      const modal = document.getElementById(modalId);
-      if (!modal) return;
-
-      if (modalId === 'addModal') {
-        const form = document.getElementById('expenseForm');
-        form.reset();
+    // --- Modals ---
+    function openModal(id, editItem = null, prefill = null) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      if (id === 'addModal') {
+        document.getElementById('expenseForm').reset();
         currentReceiptImageBase64 = null;
         document.getElementById('receiptPreviewBox').classList.add('hidden');
-        const rawBox = document.getElementById('ocrRawTextContainer');
-        if (rawBox) rawBox.classList.add('hidden');
+        document.getElementById('ocrRawTextContainer').classList.add('hidden');
+        const defPayer = activeUser !== 'ALL' ? activeUser : 'David';
 
-        const defaultPayer = (activeUser !== 'ALL' && TEAM_MEMBERS.includes(activeUser)) ? activeUser : 'David';
-
-        if (expenseToEdit) {
-          document.getElementById('modalTitle').textContent = 'Editar Gasto';
-          document.getElementById('expenseId').value = expenseToEdit.id;
-          document.getElementById('formConcepto').value = expenseToEdit.concepto;
-          document.getElementById('formImporte').value = Number(expenseToEdit.importe).toFixed(2).replace('.', ',');
-          setDateSelectsFromISO(expenseToEdit.fecha);
-          document.getElementById('formQuien').value = expenseToEdit.quien || defaultPayer;
-          document.getElementById('formCategoria').value = expenseToEdit.categoria || 'Otros';
-          document.getElementById('formNotas').value = expenseToEdit.notas || '';
-
-          if (expenseToEdit.receiptImage) {
-            currentReceiptImageBase64 = expenseToEdit.receiptImage;
-            document.getElementById('receiptPreviewImg').src = expenseToEdit.receiptImage;
+        if (editItem) {
+          document.getElementById('modalTitle').textContent = 'Editar gasto';
+          document.getElementById('expenseId').value = editItem.id;
+          document.getElementById('formConcepto').value = editItem.concepto;
+          document.getElementById('formImporte').value = Number(editItem.importe).toFixed(2).replace('.', ',');
+          setDateSelectsFromISO(editItem.fecha);
+          document.getElementById('formQuien').value = editItem.quien;
+          document.getElementById('formCategoria').value = editItem.categoria;
+          document.getElementById('formNotas').value = editItem.notas || '';
+          if (editItem.receiptImage) {
+            currentReceiptImageBase64 = editItem.receiptImage;
+            document.getElementById('receiptPreviewImg').src = editItem.receiptImage;
             document.getElementById('receiptPreviewBox').classList.remove('hidden');
           }
-        } else if (prefillData) {
-          document.getElementById('modalTitle').textContent = 'Nuevo Gasto (Ticket Escaneado)';
+        } else if (prefill) {
+          document.getElementById('modalTitle').textContent = 'Nuevo gasto (OCR)';
           document.getElementById('expenseId').value = '';
-          document.getElementById('formConcepto').value = prefillData.concepto || '';
-          document.getElementById('formImporte').value = prefillData.importe || '';
-          setDateSelectsFromISO(prefillData.fecha);
-          document.getElementById('formQuien').value = prefillData.quien || defaultPayer;
-          document.getElementById('formCategoria').value = prefillData.categoria || 'Comida / Super';
-
-          if (prefillData.receiptImage) {
-            currentReceiptImageBase64 = prefillData.receiptImage;
-            document.getElementById('receiptPreviewImg').src = prefillData.receiptImage;
+          document.getElementById('formConcepto').value = prefill.concepto || '';
+          document.getElementById('formImporte').value = prefill.importe || '';
+          setDateSelectsFromISO(prefill.fecha);
+          document.getElementById('formQuien').value = defPayer;
+          document.getElementById('formCategoria').value = prefill.categoria || 'Comida / Super';
+          if (prefill.receiptImage) {
+            currentReceiptImageBase64 = prefill.receiptImage;
+            document.getElementById('receiptPreviewImg').src = prefill.receiptImage;
             document.getElementById('receiptPreviewBox').classList.remove('hidden');
           }
-          if (prefillData.ocrText && rawBox) {
-            rawBox.textContent = `Texto detectado en imagen: ${prefillData.ocrText.slice(0, 300)}`;
-            rawBox.classList.remove('hidden');
+          if (prefill.ocrText) {
+            const box = document.getElementById('ocrRawTextContainer');
+            box.textContent = prefill.ocrText.slice(0, 260);
+            box.classList.remove('hidden');
           }
         } else {
-          document.getElementById('modalTitle').textContent = `Nuevo Gasto (${defaultPayer})`;
+          document.getElementById('modalTitle').textContent = `Añadir gasto (${defPayer})`;
           document.getElementById('expenseId').value = '';
-          const currentYm = getLocalCurrentYearMonth();
-          if (selectedMonth && selectedMonth !== 'ALL' && selectedMonth !== currentYm) {
-            setDateSelectsFromISO(`${selectedMonth}-15`);
-          } else {
-            setDateSelectsFromISO(getLocalTodayStr());
-          }
-          document.getElementById('formQuien').value = defaultPayer;
+          const curYm = getLocalCurrentYearMonth();
+          setDateSelectsFromISO((selectedMonth && selectedMonth !== 'ALL' && selectedMonth !== curYm) ? `${selectedMonth}-15` : getLocalTodayStr());
+          document.getElementById('formQuien').value = defPayer;
         }
-      } else if (modalId === 'cloudModal') {
+        setTimeout(() => document.getElementById('formImporte').focus(), 120);
+      } else if (id === 'budgetModal') {
+        populateBudgetsModal();
+      } else if (id === 'cloudModal') {
         document.getElementById('googleScriptUrlInput').value = googleScriptUrl;
-        updateCloudModalStatus();
+        document.getElementById('cloudConnectionDetails').textContent = googleScriptUrl ? 'Conectado a Google Sheets.' : 'Modo local (sin sincronización en la nube).';
       }
-
-      modal.classList.remove('hidden');
+      m.classList.remove('hidden');
     }
 
-    function closeModal(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) modal.classList.add('hidden');
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
     }
 
-    function viewReceiptImage(expenseId) {
-      const exp = expenses.find(e => e.id === expenseId);
-      if (!exp || !exp.receiptImage) {
-        showToast('Este gasto no tiene foto adjunta', 'info');
-        return;
-      }
-      document.getElementById('viewerTitle').textContent = `${exp.concepto} - ${formatCurrency(exp.importe)}`;
+    function viewReceiptImage(id) {
+      const exp = expenses.find(e => String(e.id) === String(id));
+      if (!exp?.receiptImage) return;
+      document.getElementById('viewerTitle').textContent = `${exp.concepto} • ${formatCurrency(exp.importe)}`;
       document.getElementById('viewerImage').src = exp.receiptImage;
+      const dl = document.getElementById('viewerDriveLink');
+      if (String(exp.receiptImage).startsWith('http')) {
+        dl.href = exp.receiptImage;
+        dl.classList.remove('hidden');
+      } else {
+        dl.classList.add('hidden');
+      }
       openModal('imageViewerModal');
     }
 
+    // --- Excel Export (SheetJS) ---
     function exportToExcel() {
-      const targetExpenses = expenses.filter(e => (selectedMonth === 'ALL') || (getYearMonthFromDate(e.fecha) === selectedMonth));
-
-      if (targetExpenses.length === 0) {
-        showToast('No hay gastos en este mes para exportar', 'info');
-        return;
-      }
-
-      try {
-        const exportData = targetExpenses.map((item, idx) => ({
-          'Nº': idx + 1,
-          'Fecha': normalizeDateString(item.fecha),
-          'Concepto / Establecimiento': item.concepto,
-          'Importe (€)': Number(item.importe) || 0,
-          'Pagado Por': item.quien,
-          'Categoría': item.categoria || 'Otros',
-          'Tiene Foto': item.receiptImage ? 'SÍ' : 'NO',
-          'Notas': item.notas || ''
-        }));
-
-        const total = targetExpenses.reduce((s, i) => s + (Number(i.importe) || 0), 0);
-        exportData.push({
-          'Nº': '',
-          'Fecha': '',
-          'Concepto / Establecimiento': 'TOTAL',
-          'Importe (€)': Math.round(total * 100) / 100,
-          'Pagado Por': '',
-          'Categoría': '',
-          'Tiene Foto': '',
-          'Notas': ''
-        });
-
-        const worksheet = XLSX.utils.json_to_sheet(exportData);
-        worksheet['!cols'] = [
-          { wch: 6 },
-          { wch: 12 },
-          { wch: 32 },
-          { wch: 14 },
-          { wch: 16 },
-          { wch: 18 },
-          { wch: 12 },
-          { wch: 30 }
-        ];
-
-        const workbook = XLSX.utils.book_new();
-        const sheetTitle = (selectedMonth === 'ALL') ? 'Historico' : selectedMonth;
-        XLSX.utils.book_append_sheet(workbook, worksheet, sheetTitle);
-
-        const fileName = (selectedMonth === 'ALL') ? `Gastos_Historico_${getLocalTodayStr()}.xlsx` : `Gastos_${selectedMonth}.xlsx`;
-        XLSX.writeFile(workbook, fileName);
-        showToast('Archivo Excel descargado', 'success');
-      } catch (err) {
-        console.error('Error al exportar Excel:', err);
-        showToast('Error al generar Excel', 'error');
-      }
+      const target = expenses.filter(e => selectedMonth === 'ALL' || getYearMonthFromDate(e.fecha) === selectedMonth);
+      if (!target.length) { showToast('No hay gastos para exportar', 'info'); return; }
+      const rows = target.map((e, i) => ({
+        'Nº': i + 1, 'Fecha': normalizeDateString(e.fecha), 'Concepto': e.concepto,
+        'Importe (€)': Number(e.importe) || 0, 'Quién': e.quien, 'Categoría': e.categoria,
+        'Foto': e.receiptImage ? 'SÍ' : 'NO', 'Notas': e.notas || ''
+      }));
+      const total = target.reduce((s, e) => s + (Number(e.importe) || 0), 0);
+      rows.push({ 'Nº': '', 'Fecha': '', 'Concepto': 'TOTAL', 'Importe (€)': Math.round(total * 100) / 100, 'Quién': '', 'Categoría': '', 'Foto': '', 'Notas': '' });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, selectedMonth === 'ALL' ? 'Historico' : selectedMonth);
+      XLSX.writeFile(wb, `GastoScan_${selectedMonth === 'ALL' ? 'Historico' : selectedMonth}.xlsx`);
+      showToast('Excel descargado', 'success');
     }
 
+    // --- Google Sheets Cloud Sync ---
     function updateCloudStatusUI() {
-      const badge = document.getElementById('cloudStatusBadge');
+      const txt = document.getElementById('cloudStatusText');
       const icon = document.getElementById('cloudIcon');
-      const text = document.getElementById('cloudStatusText');
-      if (!badge || !icon || !text) return;
-
-      if (!googleScriptUrl) {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition';
-        icon.className = 'fa-solid fa-cloud text-[9px] text-slate-400';
-        text.textContent = 'Local';
-      } else if (isSyncing) {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 transition animate-pulse';
-        icon.className = 'fa-solid fa-arrows-rotate text-[9px] text-amber-600 animate-spin';
-        text.textContent = 'Sincronizando...';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition';
-        icon.className = 'fa-solid fa-cloud-check text-[9px] text-emerald-600';
-        text.textContent = 'En la Nube';
-      }
-    }
-
-    function updateCloudModalStatus() {
-      const details = document.getElementById('cloudConnectionDetails');
-      if (!details) return;
-      if (googleScriptUrl) {
-        details.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Conectado a Google Sheets:</span><br><span class="break-all font-mono text-[10px]">${escapeHtml(googleScriptUrl)}</span>`;
-      } else {
-        details.innerHTML = `<span class="text-slate-500">Sin URL configurada. Los datos se guardan en la memoria de este dispositivo.</span>`;
-      }
+      if (!googleScriptUrl) { txt.textContent = 'Local'; icon.className = 'fa-solid fa-cloud text-[9px] text-slate-400'; }
+      else if (isSyncing) { txt.textContent = 'Sincronizando...'; icon.className = 'fa-solid fa-arrows-rotate text-[9px] text-amber-500 animate-spin'; }
+      else { txt.textContent = 'En la nube'; icon.className = 'fa-solid fa-cloud-check text-[9px] text-emerald-500'; }
     }
 
     function saveGoogleScriptUrl() {
-      const input = document.getElementById('googleScriptUrlInput');
-      const val = input.value.trim();
-      googleScriptUrl = val;
-      localStorage.setItem(GOOGLE_SCRIPT_URL_KEY, val);
+      googleScriptUrl = document.getElementById('googleScriptUrlInput').value.trim();
+      localStorage.setItem(GOOGLE_SCRIPT_URL_KEY, googleScriptUrl);
       updateCloudStatusUI();
-      updateCloudModalStatus();
       closeModal('cloudModal');
-
-      if (val) {
-        syncWithGoogleSheets(true);
-      } else {
-        showToast('Modo en la nube desactivado', 'info');
-      }
+      if (googleScriptUrl) syncWithGoogleSheets(true);
+      else showToast('Sincronización desactivada', 'info');
     }
 
     function syncWithGoogleSheets(manual = false) {
-      if (!googleScriptUrl) {
-        if (manual) openModal('cloudModal');
-        return;
-      }
-
+      if (!googleScriptUrl) { if (manual) openModal('cloudModal'); return; }
       isSyncing = true;
       updateCloudStatusUI();
-      const syncIcon = document.getElementById('syncBtnIcon');
-      if (syncIcon) syncIcon.classList.add('animate-spin');
+      document.getElementById('syncBtnIcon')?.classList.add('animate-spin');
 
       fetch(googleScriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'sync',
-          expenses: expenses
-        })
+        body: JSON.stringify({ action: 'sync', version: APP_VERSION, expenses, deletedIds })
       })
-      .then(res => res.json())
+      .then(r => r.json())
       .then(data => {
         isSyncing = false;
-        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        document.getElementById('syncBtnIcon')?.classList.remove('animate-spin');
         updateCloudStatusUI();
-
-        if (data && data.success && Array.isArray(data.expenses)) {
-          const localById = {};
-          expenses.forEach(localItem => {
-            localById[String(localItem.id)] = localItem;
-          });
-
-          expenses = data.expenses.map(item => {
-            const itemId = String(item.id);
-            const localMatch = localById[itemId];
-            return {
-              ...item,
-              id: itemId,
-              fecha: localMatch ? normalizeDateString(localMatch.fecha) : normalizeDateString(item.fecha),
-              importe: parseFlexibleAmount(item.importe) || 0
-            };
-          });
-          saveExpenses();
+        if (data?.success && Array.isArray(data.expenses)) {
+          const localMap = Object.fromEntries(expenses.map(e => [String(e.id), e]));
+          expenses = data.expenses
+            .filter(item => !deletedIds.includes(String(item.id)))
+            .map(item => {
+              const loc = localMap[String(item.id)];
+              return {
+                ...item,
+                id: String(item.id),
+                fecha: loc ? normalizeDateString(loc.fecha) : normalizeDateString(item.fecha),
+                importe: parseFlexibleAmount(item.importe) || 0,
+                updatedAt: item.updatedAt || Date.now()
+              };
+            });
+          saveData();
           initMonthPicker();
           renderExpenses();
           if (manual) showToast('Sincronizado con Google Sheets', 'success');
-        } else {
-          if (manual) showToast('Hoja actualizada', 'success');
         }
       })
-      .catch(err => {
+      .catch(() => {
         isSyncing = false;
-        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        document.getElementById('syncBtnIcon')?.classList.remove('animate-spin');
         updateCloudStatusUI();
-        console.warn('Error al conectar con Google Sheets:', err);
-        if (manual) showToast('Guardado en local (sin conexión a Google Sheets)', 'error');
+        if (manual) showToast('Sin conexión (guardado en local)', 'error');
       });
     }
 
-    function formatCurrency(val) {
-      return (Number(val) || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+    // --- Utils ---
+    function formatCurrency(v) {
+      return (Number(v) || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
     }
 
-    function formatDate(dateStr) {
-      if (!dateStr) return '';
-      const norm = normalizeDateString(dateStr);
-      const parts = norm.split('-');
-      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      return dateStr;
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function getCategoryBadgeStyle(cat) {
-      switch (cat) {
-        case 'Comida / Super': return 'bg-amber-100 text-amber-800';
-        case 'Transporte': return 'bg-sky-100 text-sky-800';
-        case 'Alojamiento': return 'bg-indigo-100 text-indigo-800';
-        case 'Ocio': return 'bg-rose-100 text-rose-800';
-        case 'Suministros': return 'bg-purple-100 text-purple-800';
-        default: return 'bg-slate-100 text-slate-700';
-      }
-    }
-
-    function getCategoryIconBox(cat) {
-      switch (cat) {
-        case 'Comida / Super': return 'bg-amber-100 text-amber-600';
-        case 'Transporte': return 'bg-sky-100 text-sky-600';
-        case 'Alojamiento': return 'bg-indigo-100 text-indigo-600';
-        case 'Ocio': return 'bg-rose-100 text-rose-600';
-        case 'Suministros': return 'bg-purple-100 text-purple-600';
-        default: return 'bg-emerald-100 text-emerald-600';
-      }
-    }
-
-    function getCategoryIcon(cat) {
-      switch (cat) {
-        case 'Comida / Super': return 'fa-solid fa-basket-shopping';
-        case 'Transporte': return 'fa-solid fa-gas-pump';
-        case 'Alojamiento': return 'fa-solid fa-bed';
-        case 'Ocio': return 'fa-solid fa-martini-glass';
-        case 'Suministros': return 'fa-solid fa-bolt';
-        default: return 'fa-solid fa-receipt';
-      }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function showToast(msg, type = 'info') {
-      const toast = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-900');
-      toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-50 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-center space-x-2 transition-all transform duration-300 opacity-0 translate-y-[-10px] ${bg}`;
-      
-      let icon = 'fa-circle-info';
-      if (type === 'success') icon = 'fa-check';
-      if (type === 'error') icon = 'fa-triangle-exclamation';
-
-      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${escapeHtml(msg)}</span>`;
-      document.body.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('opacity-0', 'translate-y-[-10px]');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-[-10px]');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+      const t = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-900 dark:bg-slate-700');
+      t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl transition-all duration-200 opacity-0 -translate-y-2 ${bg}`;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      requestAnimationFrame(() => t.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => { t.classList.add('opacity-0', '-translate-y-2'); setTimeout(() => t.remove(), 220); }, 2400);
     }
   </script>
 </body>
